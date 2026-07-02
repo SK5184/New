@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "./EQASConsole";
 import QualityIndicatorsLog from "./QualityIndicatorsLog";
 // MolecularGeneticsDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Molecular Genetics Module
@@ -56,11 +58,28 @@ const TABS = [
   { key: "sample_log", label: "Sample Processing Log", icon: "🧪", cat: "Pre-Examination & Process" },
   { key: "iqc_log", label: "IQC Run Logs", icon: "📈", cat: "Internal Quality Control" },
   { key: "audit_trail", label: "Department Audit Log", icon: "📋", cat: "Quality & Audits" },
-  { key: "mg_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Logs" }
-];
+  { key: "mg_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Logs" },
+
+  // External Quality (EQAS)
+  { key: "molgen_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "molgen_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "molgen_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "molgen_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "molgen_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function MolecularGeneticsDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [employees, setEmployees] = useState([]);
   
    // Draft, Submitted, Approved, Published
@@ -539,6 +558,11 @@ export default function MolecularGeneticsDashboard({ role, userName }) {
 
       {activeTab === "molgen_quality_indicators" && (
           <QualityIndicatorsLog department="Molecular Genetics" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Molecular Genetics" initialTab={activeTab} />
         )}
         </div>
     </div>

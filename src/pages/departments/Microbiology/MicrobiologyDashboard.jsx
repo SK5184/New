@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // MicrobiologyDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Microbiology Module
@@ -96,7 +98,18 @@ const DEFAULT_ANTIBIOTICS = [
 
 export default function MicrobiologyDashboard() {
   const { name: loggedInUser, role } = useAuth();
-  const [activeTab, setActiveTab] = useState("mlrs_vs_vitek");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "mlrs_vs_vitek");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [toast, setToast] = useState(null);
   
   // Left accordion section state
@@ -777,6 +790,11 @@ export default function MicrobiologyDashboard() {
         )}
         {activeTab === "micro_quality_indicators" && (
           <QualityIndicatorsLog department="Microbiology" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Microbiology" initialTab={activeTab} />
         )}
       </div>
 

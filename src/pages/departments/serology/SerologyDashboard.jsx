@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // SerologyDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Serology Module
@@ -67,13 +69,6 @@ const TABS = [
   { key: "iqc_vidas", label: "IQC - Vidas Result", icon: "📈", cat: "Internal Quality Control" },
   { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪", cat: "Internal Quality Control" },
   
-  { key: "eqa_viral", label: "EQAS - Viral Markers", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_torch", label: "EQAS - Torch/EBV/Mumps", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_phospholipids", label: "EQAS - Anti phospholipids", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_coagulation", label: "EQAS - Coagulation", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_immunology", label: "EQAS - Diagnostic Immunology", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_split_sample", label: "Split Sample testing", icon: "➗", cat: "External Quality (EQAS)" },
-  { key: "eqa_inter_lab", label: "Inter Lab Comparison", icon: "🔄", cat: "External Quality (EQAS)" },
   
   { key: "maint_autolumo", label: "Autolumo Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
   { key: "maint_euroimmun", label: "Euroimmun Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
@@ -90,11 +85,32 @@ const TABS = [
   { key: "sample_rejection", label: "Sample Rejection Log", icon: "❌", cat: "Pre-Examination & Process" },
   { key: "critical_result", label: "Critical Result log", icon: "📞", cat: "Pre-Examination & Process" },
   { key: "non_conformance", label: "Non-Conformance", icon: "⚠️", cat: "Pre-Examination & Process" },
-  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" }
-];
+  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" },
+
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  // External Quality (EQAS),
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  { key: "serology_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "serology_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "serology_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "serology_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "serology_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function SerologyDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [employees, setEmployees] = useState([]);
   const [testList, setTestList] = useState([]);
@@ -547,6 +563,11 @@ export default function SerologyDashboard({ role, userName }) {
         )}
       {activeTab === "serology_quality_indicators" && (
           <QualityIndicatorsLog department="Serology" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Serology" initialTab={activeTab} />
         )}
         </div>
     </div>

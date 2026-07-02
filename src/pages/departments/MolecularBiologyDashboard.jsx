@@ -1,7 +1,9 @@
+import { useSearchParams } from "react-router-dom";
 // Molecular BiologyDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Molecular Biology Dashboard
 // Reusable Weekly Duty Roster Integrated
 
+import EQASConsole from "./EQASConsole";
 import { useState } from "react";
 import WeeklyDutyRoster from "../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../modules/TemperatureMonitoring/TemperatureDashboard";
@@ -23,7 +25,18 @@ const S = {
 };
 
 export default function MolecularBiologyDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
 
   return (
     <div style={S.wrap}>
@@ -54,6 +67,11 @@ export default function MolecularBiologyDashboard({ role, userName }) {
         )}
         {activeTab === "molbio_quality_indicators" && (
           <QualityIndicatorsLog department="Molecular Biology" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Molecular Biology" initialTab={activeTab} />
         )}
       </div>
     </div>

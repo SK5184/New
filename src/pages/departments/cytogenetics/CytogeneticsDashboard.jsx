@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // CytogeneticsDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Cytogenetics Module
@@ -59,10 +61,6 @@ const TABS = [
   
   { key: "iqc_data", label: "IQC Data Log", icon: "📈", cat: "Quality Control" },
   { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪", cat: "Quality Control" },
-  { key: "eqa_log", label: "EQA Results & Reports", icon: "🌐", cat: "Quality Control" },
-  { key: "eqa_sample_details", label: "EQAS Sample log", icon: "📦", cat: "Quality Control" },
-  { key: "split_sample", label: "Split Sample Testing", icon: "➗", cat: "Quality Control" },
-  { key: "inter_lab", label: "Inter-Lab Comparison", icon: "🔄", cat: "Quality Control" },
   { key: "audit", label: "Internal & External Audits", icon: "📋", cat: "Quality Control" },
   
   { key: "maint_centrifuge", label: "Centrifuge Maintenance", icon: "⚙️", cat: "Equipment & Logs" },
@@ -78,11 +76,32 @@ const TABS = [
   { key: "sample_rejection", label: "Sample Rejection Log", icon: "❌", cat: "Pre-Examination & Process" },
   { key: "critical_reporting", label: "Critical Result Reports", icon: "🚨", cat: "Pre-Examination & Process" },
   { key: "non_conformance", label: "Non-Conformance", icon: "⚠️", cat: "Pre-Examination & Process" },
-  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" }
-];
+  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" },
+
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  // External Quality (EQAS),
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  { key: "cytogenetics_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "cytogenetics_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "cytogenetics_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "cytogenetics_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "cytogenetics_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function CytogeneticsDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [employees, setEmployees] = useState([]);
   const [testList, setTestList] = useState([]);
@@ -535,6 +554,11 @@ export default function CytogeneticsDashboard({ role, userName }) {
         )}
       {activeTab === "cytogenetics_quality_indicators" && (
           <QualityIndicatorsLog department="Cytogenetics" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Cytogenetics" initialTab={activeTab} />
         )}
         </div>
     </div>

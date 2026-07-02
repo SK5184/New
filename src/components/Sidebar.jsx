@@ -1,7 +1,5 @@
-// Sidebar.jsx  (updated — dept + role aware)
-// MBL QMS — Navigation sidebar
-// Reads from AuthContext and shows only modules the user can access.
-
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const NAV_SECTIONS = [
@@ -80,6 +78,8 @@ const ROLE_COLORS = {
 
 export default function Sidebar({ activePage, setActivePage }) {
   const { canAccess, name, dept, role, logout, isSuperAdmin } = useAuth();
+  const navigate = useNavigate();
+  const [eqaOpen, setEqaOpen] = useState(false);
 
   const rc = ROLE_COLORS[role] || { bg:"#F1EFE8", color:"#5F5E5A" };
 
@@ -160,25 +160,89 @@ export default function Sidebar({ activePage, setActivePage }) {
               </div>
               {allowed.map(item => {
                 const active = activePage === item.key;
+                const isEQA = item.key === "eqa";
                 return (
-                  <div
-                    key={item.key}
-                    onClick={() => setActivePage(item.key)}
-                    style={{
-                      display:"flex", alignItems:"center", gap:8,
-                      padding:"7px 16px",
-                      cursor:"pointer", fontSize:13,
-                      color: active ? "#0F6E56" : "#5F5E5A",
-                      background: active ? "#E1F5EE" : "transparent",
-                      borderLeft: active ? "2px solid #0F6E56" : "2px solid transparent",
-                      fontWeight: active ? 500 : 400,
-                      transition:"all 0.1s",
-                    }}
-                    onMouseOver={e => { if (!active) e.currentTarget.style.background="#F7F6F2"; }}
-                    onMouseOut={e => { if (!active) e.currentTarget.style.background="transparent"; }}
-                  >
-                    <span style={{ fontSize:15, width:20, textAlign:"center" }}>{item.icon}</span>
-                    <span style={{ flex:1 }}>{item.label}</span>
+                  <div key={item.key}>
+                    <div
+                      onClick={() => {
+                        setActivePage(item.key);
+                        if (isEQA) setEqaOpen(!eqaOpen);
+                      }}
+                      style={{
+                        display:"flex", alignItems:"center", gap:8,
+                        padding:"7px 16px",
+                        cursor:"pointer", fontSize:13,
+                        color: active ? "#0F6E56" : "#5F5E5A",
+                        background: active ? "#E1F5EE" : "transparent",
+                        borderLeft: active ? "2px solid #0F6E56" : "2px solid transparent",
+                        fontWeight: active ? 500 : 400,
+                        transition:"all 0.1s",
+                      }}
+                      onMouseOver={e => { if (!active) e.currentTarget.style.background="#F7F6F2"; }}
+                      onMouseOut={e => { if (!active) e.currentTarget.style.background="transparent"; }}
+                    >
+                      <span style={{ fontSize:15, width:20, textAlign:"center" }}>{item.icon}</span>
+                      <span style={{ flex:1 }}>{item.label}</span>
+                      {isEQA && (
+                        <span style={{ fontSize: 10, color: "#888780", marginLeft: "auto" }}>
+                          {eqaOpen ? "▼" : "▶"}
+                        </span>
+                      )}
+                    </div>
+                    {isEQA && eqaOpen && (
+                      <div style={{
+                        paddingLeft: 12,
+                        borderLeft: "2px solid #534AB7",
+                        marginLeft: 26,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                        marginTop: 4,
+                        marginBottom: 4
+                      }}>
+                        {[
+                          { key: "biochemistry", label: "Biochemistry", tab: "biochem_eqa_program" },
+                          { key: "haematology", label: "Haematology", tab: "haem_eqa_program" },
+                          { key: "microbiology", label: "Microbiology", tab: "micro_eqa_program" },
+                          { key: "clinicalpathology", label: "Clinical Pathology", tab: "clinpath_eqa_program" },
+                          { key: "serology", label: "Serology", tab: "serology_eqa_program" },
+                          { key: "flowcytometry", label: "Flow Cytometry", tab: "flow_eqa_program" },
+                          { key: "cytogenetics", label: "Cytogenetics", tab: "cyto_eqa_program" },
+                          { key: "histopathology", label: "Histopathology", tab: "histo_eqa_program" },
+                          { key: "molecularbiology", label: "Molecular Biology", tab: "molbio_eqa_program" },
+                          { key: "moleculargenetics", label: "Molecular Genetics", tab: "molgen_eqa_program" },
+                          { key: "eqa", label: "Quality (Central)", tab: null }
+                        ].map(sub => {
+                          const subActive = activePage === sub.key && (!sub.tab || window.location.search.includes(sub.tab));
+                          return (
+                            <div
+                              key={sub.key + (sub.tab || "")}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (sub.key === "eqa") {
+                                  setActivePage("eqa");
+                                } else {
+                                  navigate(`/dept/${sub.key}` + (sub.tab ? `?tab=${sub.tab}` : ""));
+                                }
+                              }}
+                              style={{
+                                padding: "5px 10px",
+                                cursor: "pointer",
+                                fontSize: 12,
+                                color: subActive ? "#534AB7" : "#64748B",
+                                fontWeight: subActive ? 600 : 400,
+                                borderRadius: 4,
+                                transition: "all 0.1s"
+                              }}
+                              onMouseOver={e => e.currentTarget.style.background = "#F1F5F9"}
+                              onMouseOut={e => e.currentTarget.style.background = "transparent"}
+                            >
+                              {sub.label}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}

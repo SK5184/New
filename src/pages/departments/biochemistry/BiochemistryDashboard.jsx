@@ -1,7 +1,9 @@
+import { useSearchParams } from "react-router-dom";
 // BiochemistryDashboard.jsx
 // MBL QMS — Biochemistry Department Dashboard (Analytical Phase Only)
 // ISO 15189:2012 Compliant Module
 
+import EQASConsole from "../EQASConsole";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import { db } from "../../../firebase";
@@ -202,7 +204,20 @@ const TABS = [
 
 export default function BiochemistryDashboard() {
   const { name, role, dept } = useAuth();
-  const [activeTab, setActiveTab] = useState("biochem_duty_roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "biochem_duty_roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      if (tabObj && tabObj.cat) {
+        setExpandedCats(prev => ({ ...prev, [tabObj.cat]: true }));
+      }
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [testCatalog, setTestCatalog] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -857,6 +872,11 @@ export default function BiochemistryDashboard() {
         {/* ── SUB-FEATURE: QUALITY INDICATORS LOG ── */}
         {activeTab === "biochem_quality_indicators" && (
           <QualityIndicatorsLog department="Biochemistry" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Biochemistry" initialTab={activeTab} />
         )}
 
         {/* ── GENERAL / DYNAMIC LOG TEMPLATE (Covers remaining ~100 sub-features) ── */}

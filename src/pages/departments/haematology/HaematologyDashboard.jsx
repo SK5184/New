@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // HaematologyDashboard.jsx
 // MBL QMS — Complete Haematology Department Dashboard
@@ -65,8 +67,6 @@ const TABS = [
   { key: "iqc_trend", label: "IQC Trend & Westgard", icon: "📊", cat: "Internal Quality Control" },
   { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪", cat: "Internal Quality Control" },
   
-  { key: "eqa_aptt_pt", label: "EQAS - Coagulation", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "eqa_cbc", label: "EQAS - CBC & Reticulocyte", icon: "🌐", cat: "External Quality (EQAS)" },
   
   { key: "maint_sysmex", label: "Sysmex Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
   { key: "maint_alinity", label: "Alinity HQ Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
@@ -77,11 +77,32 @@ const TABS = [
   { key: "lis_security", label: "LIS & IT Security (27001)", icon: "🔒", cat: "Pre-Examination & Process" },
   { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" },
   { key: "haem_sample_retention", label: "Sample Retention View", icon: "🗑️", cat: "Pre-Examination & Process" },
-  { key: "haem_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Maintenance" }
-];
+  { key: "haem_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Maintenance" },
+
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  // External Quality (EQAS),
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  { key: "haem_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "haem_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "haem_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "haem_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "haem_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function HaematologyDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [employees, setEmployees] = useState([]);
   const [testList, setTestList] = useState([]);
@@ -1640,6 +1661,11 @@ export default function HaematologyDashboard({ role, userName }) {
 
       {activeTab === "haem_quality_indicators" && (
           <QualityIndicatorsLog department="Haematology" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Haematology" initialTab={activeTab} />
         )}
         </div>
     </div>

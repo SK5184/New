@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // FlowCytometryDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Flow Cytometry Module
@@ -69,11 +71,7 @@ const TABS = [
   { key: "inserts_qc", label: "Kit Inserts - QC", icon: "📄", cat: "Internal Quality Control" },
   { key: "inserts_reagents", label: "Kit Inserts - Reagents", icon: "📄", cat: "Internal Quality Control" },
 
-  { key: "eqa_cd", label: "EQAS CD lymphocyte", icon: "🌐", cat: "External Quality (EQAS)" },
-  { key: "inter_lab", label: "Inter-Lab Comparison", icon: "🔄", cat: "External Quality (EQAS)" },
   { key: "outliers_iqc", label: "Corrective Action - IQC Outliers", icon: "🚨", cat: "External Quality (EQAS)" },
-  { key: "outliers_eqa", label: "Corrective Action - EQA Outliers", icon: "🚨", cat: "External Quality (EQAS)" },
-  { key: "audit_eval", label: "Audits (Internal & External)", icon: "📋", cat: "External Quality (EQAS)" },
 
   { key: "maint", label: "Equipment Maintenance", icon: "⚙️", cat: "Equipment & Logs" },
   { key: "flow_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Logs" },
@@ -84,11 +82,32 @@ const TABS = [
   { key: "error_log", label: "Error Log", icon: "⚠️", cat: "Pre-Examination & Process" },
   { key: "non_conformance", label: "Non-Conformance", icon: "❌", cat: "Pre-Examination & Process" },
   { key: "repeat_sample", label: "Repeat Sample Log", icon: "🔄", cat: "Pre-Examination & Process" },
-  { key: "revised_report", label: "Revised Report Log", icon: "📝", cat: "Pre-Examination & Process" }
-];
+  { key: "revised_report", label: "Revised Report Log", icon: "📝", cat: "Pre-Examination & Process" },
+
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  // External Quality (EQAS),
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  { key: "flowcytometry_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "flowcytometry_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "flowcytometry_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "flowcytometry_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "flowcytometry_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function FlowCytometryDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("duty_roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "duty_roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [employees, setEmployees] = useState([]);
   const [testList, setTestList] = useState([]);
@@ -690,6 +709,11 @@ export default function FlowCytometryDashboard({ role, userName }) {
         )}
       {activeTab === "flowcytometry_quality_indicators" && (
           <QualityIndicatorsLog department="Flow Cytometry" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Flow Cytometry" initialTab={activeTab} />
         )}
         </div>
     </div>

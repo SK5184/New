@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
 // HistopathologyCytopathologyDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Histopathology & Cytopathology Module
@@ -53,7 +55,6 @@ const TABS = [
   { key: "communication", label: "Communication Log", icon: "📞", cat: "General & Personnel" },
   { key: "cont_edu", label: "Continuing Education & CME", icon: "📖", cat: "General & Personnel" },
   { key: "training_eval", label: "Training Evaluation", icon: "🎓", cat: "General & Personnel" },
-  { key: "audit_eval", label: "Audit Evaluations", icon: "📋", cat: "General & Personnel" },
   
   { key: "test_master", label: "Test Master Database", icon: "🔬", cat: "Examination Protocols" },
   { key: "daily_worklist", label: "Daily Work List", icon: "📝", cat: "Examination Protocols" },
@@ -67,9 +68,7 @@ const TABS = [
   { key: "iqc_stains", label: "IQC - Stains", icon: "🎨", cat: "Quality Control" },
   { key: "comp_pathologist", label: "Comparison - Pathologist", icon: "👥", cat: "Quality Control" },
   { key: "comp_technicians", label: "Comparison - Technicians", icon: "🧑‍🔬", cat: "Quality Control" },
-  { key: "eqa_log", label: "EQA Log", icon: "🌐", cat: "Quality Control" },
   { key: "outliers_iqc", label: "Corrective Action - IQC", icon: "🚨", cat: "Quality Control" },
-  { key: "outliers_eqa", label: "Corrective Action - EQA", icon: "🚨", cat: "Quality Control" },
   
   { key: "maint_uprep", label: "Uprep Maintenance", icon: "⚙️", cat: "Equipment & Maintenance" },
   { key: "formalin_ph", label: "Formalin pH monitoring", icon: "🧪", cat: "Equipment & Maintenance" },
@@ -80,12 +79,32 @@ const TABS = [
   { key: "critical_result", label: "Critical Result Log", icon: "📞", cat: "Pre-Examination & Process" },
   { key: "non_conformance", label: "Non-Conformance Log", icon: "⚠️", cat: "Pre-Examination & Process" },
   { key: "error_log", label: "Error Log", icon: "❌", cat: "Pre-Examination & Process" },
-  { key: "sample_receiving_eqa", label: "Sample Receiving – EQA", icon: "📥", cat: "Pre-Examination & Process" },
-  { key: "sample_receiving_dept", label: "Sample Receiving & Discard", icon: "🗑️", cat: "Pre-Examination & Process" }
-];
+  { key: "sample_receiving_dept", label: "Sample Receiving & Discard", icon: "🗑️", cat: "Pre-Examination & Process" },
+
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  // External Quality (EQAS),
+  // External Quality (EQAS)
+  // External Quality (EQAS)
+  { key: "histopath_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
+  { key: "histopath_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
+  { key: "histopath_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
+  { key: "histopath_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
+  { key: "histopath_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
 
 export default function HistopathologyCytopathologyDashboard({ role, userName }) {
-  const [activeTab, setActiveTab] = useState("duty_roster");
+  const [searchParams] = useSearchParams();
+  const queryTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(queryTab || "duty_roster");
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab) {
+      setActiveTab(tab);
+      const tabObj = TABS.find(t => t.key === tab);
+      
+    }
+  }, [searchParams]);
+
   const [featureFlags, setFeatureFlags] = useState({});
   const [employees, setEmployees] = useState([]);
   const [testList, setTestList] = useState([]);
@@ -737,6 +756,11 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
         )}
       {activeTab === "histopath_quality_indicators" && (
           <QualityIndicatorsLog department="Histopathology & Cytopathology" />
+        )}
+
+        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
+          <EQASConsole department="Histopathology & Cytopathology" initialTab={activeTab} />
         )}
         </div>
     </div>
