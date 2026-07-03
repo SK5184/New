@@ -1,3 +1,4 @@
+import StoreModule from "./StoreModule";
 import { useSearchParams } from "react-router-dom";
 import EQASConsole from "./EQASConsole";
 import QualityIndicatorsLog from "./QualityIndicatorsLog";
@@ -65,7 +66,8 @@ const TABS = [
   { key: "molgen_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
   { key: "molgen_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
   { key: "molgen_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
-  { key: "molgen_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
+  { key: "molgen_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
+  { key: "molgen_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
 
 export default function MolecularGeneticsDashboard({ role, userName }) {
   const [searchParams] = useSearchParams();
@@ -558,6 +560,11 @@ export default function MolecularGeneticsDashboard({ role, userName }) {
 
       {activeTab === "molgen_quality_indicators" && (
           <QualityIndicatorsLog department="Molecular Genetics" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "molgen_store_module" && (
+          <StoreModule department="Molecular Genetics" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}

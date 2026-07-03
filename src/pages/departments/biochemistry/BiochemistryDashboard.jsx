@@ -1,3 +1,4 @@
+import StoreModule from "../StoreModule";
 import { useSearchParams } from "react-router-dom";
 // BiochemistryDashboard.jsx
 // MBL QMS — Biochemistry Department Dashboard (Analytical Phase Only)
@@ -199,8 +200,9 @@ const TABS = [
   { key: "biochem_maint_shimadzu", label: "Maint: Shimadzu HPLC", icon: "🔧", cat: "Machine Maintenance Logs" },
   { key: "biochem_maint_tosoh_g8", label: "Maint: Tosoh G8", icon: "🔧", cat: "Machine Maintenance Logs" },
   { key: "biochem_maint_tosoh_g11", label: "Maint: Tosoh G11", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_v8_nexus", label: "Maint: V8 Nexus Helena", icon: "🔧", cat: "Machine Maintenance Logs" }
-];
+  { key: "biochem_maint_v8_nexus", label: "Maint: V8 Nexus Helena", icon: "🔧", cat: "Machine Maintenance Logs" },
+
+  { key: "biochem_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
 
 export default function BiochemistryDashboard() {
   const { name, role, dept } = useAuth();
@@ -872,6 +874,11 @@ export default function BiochemistryDashboard() {
         {/* ── SUB-FEATURE: QUALITY INDICATORS LOG ── */}
         {activeTab === "biochem_quality_indicators" && (
           <QualityIndicatorsLog department="Biochemistry" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "biochem_store_module" && (
+          <StoreModule department="Biochemistry" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}

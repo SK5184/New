@@ -1,3 +1,4 @@
+import StoreModule from "../StoreModule";
 import { useSearchParams } from "react-router-dom";
 import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
@@ -90,7 +91,8 @@ const TABS = [
   { key: "histopath_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
   { key: "histopath_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
   { key: "histopath_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
-  { key: "histopath_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
+  { key: "histopath_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
+  { key: "histopath_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
 
 export default function HistopathologyCytopathologyDashboard({ role, userName }) {
   const [searchParams] = useSearchParams();
@@ -756,6 +758,11 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
         )}
       {activeTab === "histopath_quality_indicators" && (
           <QualityIndicatorsLog department="Histopathology & Cytopathology" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "histopath_store_module" && (
+          <StoreModule department="Histopathology & Cytopathology" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}

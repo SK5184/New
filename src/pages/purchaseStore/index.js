@@ -23,13 +23,17 @@ import CompetencyAssessment from "./training/CompetencyAssessment";
 import SOPRegister from "./documents/SOPRegister";
 import PurchasePlanning from "./planning/PurchasePlanning";
 import PurchaseStoreReports from "./reports/PurchaseStoreReports";
+import WeeklyDutyRoster from "../../components/Common/WeeklyDutyRoster";
+import TemperatureDashboard from "../../modules/TemperatureMonitoring/TemperatureDashboard";
 
-export default function PurchaseStoreIndex() {
+export default function PurchaseStoreIndex({ role, userName }) {
   const [tab, setTab] = useState("dashboard");
 
   const renderContent = () => {
     switch (tab) {
       case "dashboard": return <PurchaseStoreDashboard setTab={setTab} />;
+      case "roster": return <WeeklyDutyRoster department="Purchase" role={role} userName={userName} />;
+      case "pur_temp_monitoring": return <TemperatureDashboard department="Purchase" />;
       case "prs": return <PurchaseRequestPage />;
       case "pos": return <PurchaseOrderPage />;
       case "dcs": return <DeliveryChallanPage />;
@@ -58,7 +62,11 @@ export default function PurchaseStoreIndex() {
   };
 
   const menu = [
-    { section: "Main", items: [{ id: "dashboard", label: "Dashboard", icon: "📊" }] },
+    { section: "Main", items: [
+      { id: "dashboard", label: "Dashboard", icon: "📊" },
+      { id: "roster", label: "Weekly Duty Roster", icon: "📅" },
+      { id: "pur_temp_monitoring", label: "Temperature & Humidity", icon: "🌡️" }
+    ] },
     {
       section: "Procurement",
       items: [

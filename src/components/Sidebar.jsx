@@ -51,6 +51,7 @@ const NAV_SECTIONS = [
       { key:"amendment",    icon:"✏",  label:"Record amendments" },
       { key:"biosafety",    icon:"🦠", label:"Biosafety log" },
       { key:"suppliers",    icon:"🚚", label:"Supplier register" },
+      { key:"purchase",     icon:"🛒", label:"Purchase & Store" },
     ],
   },
   {

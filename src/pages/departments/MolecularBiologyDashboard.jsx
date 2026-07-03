@@ -1,3 +1,4 @@
+import StoreModule from "./StoreModule";
 import { useSearchParams } from "react-router-dom";
 // Molecular BiologyDashboard.jsx
 // ISO 15189:2022 & ISO 27001:2022 Compliant Molecular Biology Dashboard
@@ -67,6 +68,11 @@ export default function MolecularBiologyDashboard({ role, userName }) {
         )}
         {activeTab === "molbio_quality_indicators" && (
           <QualityIndicatorsLog department="Molecular Biology" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "molbio_store_module" && (
+          <StoreModule department="Molecular Biology" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}

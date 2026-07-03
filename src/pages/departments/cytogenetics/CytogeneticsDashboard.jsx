@@ -1,3 +1,4 @@
+import StoreModule from "../StoreModule";
 import { useSearchParams } from "react-router-dom";
 import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
@@ -87,7 +88,8 @@ const TABS = [
   { key: "cytogenetics_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
   { key: "cytogenetics_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
   { key: "cytogenetics_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
-  { key: "cytogenetics_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },];
+  { key: "cytogenetics_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
+  { key: "cytogenetics_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
 
 export default function CytogeneticsDashboard({ role, userName }) {
   const [searchParams] = useSearchParams();
@@ -554,6 +556,11 @@ export default function CytogeneticsDashboard({ role, userName }) {
         )}
       {activeTab === "cytogenetics_quality_indicators" && (
           <QualityIndicatorsLog department="Cytogenetics" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "cytogenetics_store_module" && (
+          <StoreModule department="Cytogenetics" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}

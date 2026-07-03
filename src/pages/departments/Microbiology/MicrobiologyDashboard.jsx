@@ -1,3 +1,4 @@
+import StoreModule from "../StoreModule";
 import { useSearchParams } from "react-router-dom";
 import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
@@ -790,6 +791,11 @@ export default function MicrobiologyDashboard() {
         )}
         {activeTab === "micro_quality_indicators" && (
           <QualityIndicatorsLog department="Microbiology" />
+        )}
+
+        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
+        {activeTab === "micro_store_module" && (
+          <StoreModule department="Microbiology" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
