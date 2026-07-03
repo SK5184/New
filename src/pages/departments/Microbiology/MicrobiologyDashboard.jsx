@@ -726,7 +726,7 @@ export default function MicrobiologyDashboard() {
 
         {/* Weekly Duty Roster Tab */}
         {activeTab === "roster" && (
-          <WeeklyDutyRoster department="Microbiology" role={role} userName={userName} />
+          <WeeklyDutyRoster department="Microbiology" role={role} userName={loggedInUser} />
         )}
 
         {/* Temperature & Humidity Monitoring */}
