@@ -48,7 +48,9 @@ export default function useSpeechRecognition({
       let interimText = '';
       let lastConfidence = 0;
 
-      for (let i = 0; i < event.results.length; i++) {
+      // CRITICAL: start from event.resultIndex, NOT 0
+      // Starting from 0 re-processes all previous final results, causing duplication
+      for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
         const text = result[0].transcript;
 

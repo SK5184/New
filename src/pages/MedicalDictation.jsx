@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import useSpeechRecognition from "../hooks/useSpeechRecognition";
 import useAudioRecorder from "../hooks/useAudioRecorder";
 import AudioVisualizer from "../components/dictation/AudioVisualizer";
@@ -6,7 +6,7 @@ import CorrectionHighlighter from "../components/dictation/CorrectionHighlighter
 import VoiceCommandBar from "../components/dictation/VoiceCommandBar";
 import DictationStatsCard from "../components/dictation/DictationStatsCard";
 import { processDictation } from "../services/dictationProcessor";
-import { saveDictation } from "../services/dictationService";
+import { saveDictation, getDictationStats } from "../services/dictationService";
 import { MEDICAL_DICTIONARY, DEFAULT_TEMPLATES, CATEGORIES } from "../data/medicalDictionary";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -20,7 +20,6 @@ const C = {
   borderL: "#245a38",
   accent: "#4ade80",
   green600: "#16a34a",
-  green700: "#15803d",
   green900: "#14532d",
   text: "#e8f5e9",
   textDim: "#8bae96",
@@ -32,15 +31,19 @@ export default function MedicalDictation() {
   const [selectedDept, setSelectedDept] = useState("haematology");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
   const [lastCommand, setLastCommand] = useState("");
   const [rawText, setRawText] = useState("");
   const [processedResult, setProcessedResult] = useState({ processedText: "", corrections: [] });
+  const [wordsToday, setWordsToday] = useState(0);
+
+  // Live stats from Firestore
+  const [stats, setStats] = useState({ total: 0, thisMonth: 0, avgDurationSec: 0 });
 
   const {
     isListening,
     start: startListening,
     stop: stopListening,
-
     resetTranscript,
     transcript,
     interimTranscript,
@@ -48,22 +51,34 @@ export default function MedicalDictation() {
   } = useSpeechRecognition();
 
   useEffect(() => {
+    if (!transcript) return;
     setRawText(transcript);
     const res = processDictation(transcript, MEDICAL_DICTIONARY);
     setProcessedResult(res);
     
-    // Hacky way to detect last command for demo
     if (transcript.toLowerCase().endsWith("period")) setLastCommand("PERIOD");
     else if (transcript.toLowerCase().endsWith("new paragraph")) setLastCommand("PARAGRAPH");
   }, [transcript]);
 
   const {
-    isRecording, // eslint-disable-line no-unused-vars
     startRecording,
     stopRecording,
     audioLevel,
     duration
   } = useAudioRecorder();
+
+  // Load stats from Firestore on mount
+  useEffect(() => {
+    async function loadStats() {
+      try {
+        const s = await getDictationStats("default_user");
+        setStats(s);
+      } catch (e) {
+        console.warn("Could not load stats from Firestore:", e.message);
+      }
+    }
+    loadStats();
+  }, []);
 
   const handleToggleRecord = () => {
     if (isListening) {
@@ -75,23 +90,47 @@ export default function MedicalDictation() {
     }
   };
 
+  const handleClearPage = useCallback(() => {
+    // Stop recording if active
+    if (isListening) {
+      stopListening();
+      stopRecording();
+    }
+    resetTranscript();
+    setRawText("");
+    setProcessedResult({ processedText: "", corrections: [] });
+    setLastCommand("");
+    setSaveMessage(null);
+  }, [isListening, stopListening, stopRecording, resetTranscript]);
+
+  const showMessage = (text, type) => {
+    setSaveMessage({ text, type });
+    setTimeout(() => setSaveMessage(null), 3000);
+  };
+
   const handleSaveDraft = async () => {
     if (!processedResult.processedText) return;
     setIsSaving(true);
     try {
       await saveDictation({
-        title: processedResult.processedText.substring(0, 30) + "...",
+        userId: "default_user",
+        title: processedResult.processedText.substring(0, 60),
         rawText,
         processedText: processedResult.processedText,
+        corrections: processedResult.corrections,
         department: selectedDept,
         templateId: selectedTemplateId,
         status: "draft",
-        duration
+        durationSec: duration,
+        wordCount: processedResult.processedText.split(" ").filter(w => w).length
       });
-      alert("Draft saved successfully!");
+      showMessage("✅ Draft saved to database!", "success");
+      // Refresh stats
+      const s = await getDictationStats("default_user");
+      setStats(s);
     } catch (e) {
       console.error(e);
-      alert("Failed to save draft.");
+      showMessage("❌ Failed to save: " + e.message, "error");
     }
     setIsSaving(false);
   };
@@ -100,29 +139,38 @@ export default function MedicalDictation() {
     if (!processedResult.processedText) return;
     setIsSaving(true);
     try {
+      const wordCount = processedResult.processedText.split(" ").filter(w => w).length;
       await saveDictation({
-        title: processedResult.processedText.substring(0, 30) + "...",
+        userId: "default_user",
+        title: processedResult.processedText.substring(0, 60),
         rawText,
         processedText: processedResult.processedText,
+        corrections: processedResult.corrections,
         department: selectedDept,
         templateId: selectedTemplateId,
         status: "finalized",
-        duration
+        durationSec: duration,
+        wordCount
       });
-      alert("Dictation finalized!");
+      showMessage("✅ Dictation finalized and saved!", "success");
+      setWordsToday(prev => prev + wordCount);
+      // Refresh stats
+      const s = await getDictationStats("default_user");
+      setStats(s);
+      // Clear the workspace
       resetTranscript();
       setRawText("");
       setProcessedResult({ processedText: "", corrections: [] });
     } catch (e) {
       console.error(e);
-      alert("Failed to finalize dictation.");
+      showMessage("❌ Failed to finalize: " + e.message, "error");
     }
     setIsSaving(false);
   };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(processedResult.processedText);
-    alert("Copied to clipboard");
+    showMessage("📋 Copied to clipboard!", "success");
   };
 
   const formatTime = (secs) => {
@@ -131,8 +179,15 @@ export default function MedicalDictation() {
     return `${m}:${s}`;
   };
 
+  const formatAvgDur = (secs) => {
+    if (!secs) return "0:00";
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
   if (!isSupported) {
-    return <div style={{ padding: 40, color: C.text }}>Speech recognition is not supported in this browser.</div>;
+    return <div style={{ padding: 40, color: C.text }}>Speech recognition is not supported in this browser. Please use Chrome or Edge.</div>;
   }
 
   return (
@@ -140,16 +195,39 @@ export default function MedicalDictation() {
       
       {/* ── Left Panel: Recording ── */}
       <div style={{ flex: "0 0 45%", display: "flex", flexDirection: "column", gap: 24 }}>
-        <div>
-          <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, color: C.text }}>Eden Melodies</h1>
-          <div style={{ color: C.accent, fontSize: 14, fontWeight: 500, letterSpacing: 1 }}>AI MEDICAL DICTATION</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, color: C.text }}>Eden Melodies</h1>
+            <div style={{ color: C.accent, fontSize: 14, fontWeight: 500, letterSpacing: 1 }}>AI MEDICAL DICTATION</div>
+          </div>
+          {/* ── CLEAR PAGE BUTTON ── */}
+          <button 
+            onClick={handleClearPage}
+            style={{
+              padding: "10px 24px", 
+              background: "rgba(239,68,68,0.15)", 
+              color: C.red,
+              border: `1px solid rgba(239,68,68,0.3)`,
+              borderRadius: 8, 
+              fontSize: 14, 
+              fontWeight: 600, 
+              cursor: "pointer",
+              transition: "all 0.2s",
+              display: "flex",
+              alignItems: "center",
+              gap: 8
+            }}
+          >
+            🗑️ Clear Page
+          </button>
         </div>
 
+        {/* Live Stats from DB */}
         <div style={{ display: "flex", gap: 12 }}>
-          <DictationStatsCard icon="🎙️" label="Total" value="1,204" trend={12} />
-          <DictationStatsCard icon="📅" label="This Month" value="342" trend={5} />
-          <DictationStatsCard icon="⏱️" label="Avg Dur" value="2:14" trend={-2} />
-          <DictationStatsCard icon="📝" label="Words Today" value="4,120" trend={null} />
+          <DictationStatsCard icon="🎙️" label="Total" value={String(stats.total)} trend={null} />
+          <DictationStatsCard icon="📅" label="This Month" value={String(stats.thisMonth)} trend={null} />
+          <DictationStatsCard icon="⏱️" label="Avg Dur" value={formatAvgDur(stats.avgDurationSec)} trend={null} />
+          <DictationStatsCard icon="📝" label="Words Today" value={String(wordsToday)} trend={null} />
         </div>
 
         <div style={{ 
@@ -173,6 +251,7 @@ export default function MedicalDictation() {
               background: isListening ? C.green600 : C.green900,
               border: `2px solid ${isListening ? C.accent : C.borderL}`,
               fontSize: 40,
+              cursor: "pointer",
               display: "flex", alignItems: "center", justifyContent: "center",
               boxShadow: isListening ? `0 0 40px rgba(74,222,128,0.4)` : "none",
               animation: isListening ? "pulse-glow 2s infinite" : "none",
@@ -228,13 +307,28 @@ export default function MedicalDictation() {
         overflow: "hidden"
       }}>
         
+        {/* Save Message Toast */}
+        {saveMessage && (
+          <div style={{ 
+            padding: "10px 20px", 
+            background: saveMessage.type === "success" ? "rgba(22,163,74,0.2)" : "rgba(239,68,68,0.2)",
+            color: saveMessage.type === "success" ? C.accent : C.red,
+            fontSize: 13, fontWeight: 600,
+            borderBottom: `1px solid ${C.border}`,
+            textAlign: "center"
+          }}>
+            {saveMessage.text}
+          </div>
+        )}
+
         {/* Toolbar */}
         <div style={{ 
           padding: 16, 
           borderBottom: `1px solid ${C.border}`,
           display: "flex",
           gap: 12,
-          alignItems: "center"
+          alignItems: "center",
+          flexWrap: "wrap"
         }}>
           <select 
             value={selectedDept} 
@@ -261,23 +355,25 @@ export default function MedicalDictation() {
 
           <div style={{ flex: 1 }} />
 
-          <button onClick={() => { 
-            resetTranscript();
-            setRawText(""); 
-            setProcessedResult({processedText:"", corrections:[]});
-          }} style={{ padding: "8px 16px", color: C.textDim, fontSize: 13 }}>Clear</button>
-          <button onClick={handleCopy} style={{ padding: "8px 16px", color: C.textDim, fontSize: 13 }}>Copy</button>
+          <button onClick={handleCopy} 
+            disabled={!processedResult.processedText}
+            style={{ 
+              padding: "8px 16px", color: C.textDim, fontSize: 13, cursor: "pointer",
+              background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6,
+              opacity: processedResult.processedText ? 1 : 0.4
+            }}>📋 Copy</button>
           
           <button 
             onClick={handleSaveDraft}
             disabled={isSaving || !processedResult.processedText}
             style={{ 
               padding: "8px 16px", background: C.borderL, color: C.text, 
-              borderRadius: 8, fontSize: 13, fontWeight: 500,
+              borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: "pointer",
+              border: "none",
               opacity: (isSaving || !processedResult.processedText) ? 0.5 : 1
             }}
           >
-            Save Draft
+            {isSaving ? "Saving..." : "💾 Save Draft"}
           </button>
           
           <button 
@@ -285,12 +381,13 @@ export default function MedicalDictation() {
             disabled={isSaving || !processedResult.processedText}
             style={{ 
               padding: "8px 16px", background: C.green600, color: "#fff", 
-              borderRadius: 8, fontSize: 13, fontWeight: 600,
+              borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer",
+              border: "none",
               boxShadow: `0 0 12px rgba(22,163,74,0.4)`,
               opacity: (isSaving || !processedResult.processedText) ? 0.5 : 1
             }}
           >
-            Finalize
+            ✅ Finalize
           </button>
         </div>
 
@@ -303,8 +400,10 @@ export default function MedicalDictation() {
               onRevert={(c) => console.log("Revert", c)}
             />
           ) : (
-            <div style={{ color: C.textMut, fontStyle: "italic" }}>
-              Start dictating to see text appear here. Medical terminology will be automatically detected and formatted.
+            <div style={{ color: C.textMut, fontStyle: "italic", textAlign: "center", marginTop: 80 }}>
+              <div style={{ fontSize: 48, marginBottom: 16 }}>🎙️</div>
+              <div style={{ fontSize: 16 }}>Start dictating to see text appear here.</div>
+              <div style={{ fontSize: 13, marginTop: 8 }}>Medical terminology will be automatically detected and formatted.</div>
             </div>
           )}
         </div>
@@ -321,6 +420,7 @@ export default function MedicalDictation() {
         }}>
           <div>Words: <span style={{ color: C.text }}>{processedResult.processedText.split(" ").filter(w=>w).length}</span></div>
           <div>Corrections: <span style={{ color: C.accent }}>{processedResult.corrections.length}</span></div>
+          <div>Dept: <span style={{ color: C.accent }}>{selectedDept}</span></div>
           <div style={{ flex: 1 }} />
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div style={{ width: 8, height: 8, borderRadius: "50%", background: isListening ? C.accent : C.textMut }} />
