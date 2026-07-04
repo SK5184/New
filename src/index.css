@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Eden Melodies — Global Styles
+   AI Medical Dictation Assistant for Diagnostic Laboratories
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Brand greens ───────────────────────────────────── */
+  --em-bg:         #060d09;
+  --em-surface:    #0c1a11;
+  --em-card:       #0f2318;
+  --em-border:     #1a3d28;
+  --em-border-l:   #245a38;
+
+  --em-green-50:   #f0fdf4;
+  --em-green-100:  #dcfce7;
+  --em-green-200:  #bbf7d0;
+  --em-green-300:  #86efac;
+  --em-green-400:  #4ade80;
+  --em-green-500:  #22c55e;
+  --em-green-600:  #16a34a;
+  --em-green-700:  #15803d;
+  --em-green-800:  #166534;
+  --em-green-900:  #14532d;
+  --em-green-950:  #052e16;
+
+  /* ── Accent / highlight ─────────────────────────────── */
+  --em-accent:     #4ade80;
+  --em-accent-dim: #22c55e;
+  --em-glow:       rgba(74, 222, 128, 0.15);
+  --em-glow-strong:rgba(74, 222, 128, 0.30);
+
+  /* ── Text ───────────────────────────────────────────── */
+  --em-text:       #e8f5e9;
+  --em-text-dim:   #8bae96;
+  --em-text-muted: #4a6e56;
+
+  /* ── Correction highlighting ────────────────────────── */
+  --em-correction: rgba(250, 204, 21, 0.20);
+  --em-correction-border: #facc15;
+
+  /* ── Danger ─────────────────────────────────────────── */
+  --em-red:        #ef4444;
+  --em-red-dim:    rgba(239, 68, 68, 0.15);
+
+  /* ── Radius & spacing ───────────────────────────────── */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+  --radius-full:50%;
+}
+
+*, *::before, *::after {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--em-bg);
+  color: var(--em-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--em-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--em-border-l); }
+
+/* ── Selection ─────────────────────────────────────────── */
+::selection {
+  background: var(--em-green-600);
+  color: #fff;
+}
+
+/* ── Utility animations ────────────────────────────────── */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--em-glow-strong); }
+  50%      { box-shadow: 0 0 0 18px transparent; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes waveform-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+
+/* ── Glassmorphism card base ───────────────────────────── */
+.glass-card {
+  background: rgba(15, 35, 24, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--em-border);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Button resets ─────────────────────────────────────── */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  transition: all 0.15s ease;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+/* ── Tooltip base ──────────────────────────────────────── */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%; transform: translateX(-50%);
+  padding: 4px 10px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--em-text-dim);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+[data-tooltip]:hover::after { opacity: 1; }
