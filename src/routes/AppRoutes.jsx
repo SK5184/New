@@ -93,6 +93,7 @@ import KitchenDashboard                from "../pages/departments/KitchenDashboa
 import SecurityDashboard               from "../pages/departments/SecurityDashboard";
 import PhlebotomyDashboard             from "../pages/departments/phlebotomy/PhlebotomyDashboard";
 import ReceptionDashboard              from "../pages/departments/reception/ReceptionDashboard";
+import RevisedReportDashboard          from "../pages/quality/RevisedReportDashboard";
 import BackOfficeDashboard             from "../pages/departments/backoffice/BackOfficeDashboard";
 import SampleCollectionCenterDashboard from "../pages/departments/samplecollection/SampleCollectionCenterDashboard";
 import TelecallingDashboard            from "../pages/departments/TelecallingDashboard";
@@ -413,7 +414,7 @@ export default function AppRoutes() {
       <Route path="/masterdata"      element={<Guard module="masterdata"      element={<MasterControl {...authProps} />} />} />
       <Route path="/accesscontrol"   element={<Guard module="accesscontrol"   element={<MasterControl {...authProps} />} />} />
       <Route path="/departmentmaster"element={<Guard module="masterdata"      element={<DepartmentMaster {...authProps} />} />} />
-      <Route path="/amendment"       element={<Guard module="amendment"       element={<ComingSoon pageName="Record Amendments" icon="✏" clause="ISO 15189:2022 §8.4.2" />} />} />
+      <Route path="/amendment"       element={<Guard module="amendment"       element={<RevisedReportDashboard />} />} />
       <Route path="/biosafety"       element={<Guard module="biosafety"       element={<Biosafety {...authProps} />} />} />
       <Route path="/suppliers"       element={<Guard module="suppliers"       element={<ComingSoon pageName="Supplier Register" icon="🚚" clause="ISO 15189:2022 §5.5" />} />} />
 

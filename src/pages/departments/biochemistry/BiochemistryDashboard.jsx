@@ -1,4 +1,5 @@
 import StoreModule from "../StoreModule";
+import RevisedReportDashboard from "../../quality/RevisedReportDashboard";
 import { useSearchParams } from "react-router-dom";
 // BiochemistryDashboard.jsx
 // MBL QMS — Biochemistry Department Dashboard (Analytical Phase Only)
@@ -881,13 +882,18 @@ export default function BiochemistryDashboard() {
           <StoreModule department="Biochemistry" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
+        {/* ── SUB-FEATURE: REVISED REPORT LOG ── */}
+        {activeTab === "biochem_revised_report" && (
+          <RevisedReportDashboard department="Biochemistry" />
+        )}
+
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
         {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
           <EQASConsole department="Biochemistry" initialTab={activeTab} />
         )}
 
         {/* ── GENERAL / DYNAMIC LOG TEMPLATE (Covers remaining ~100 sub-features) ── */}
-        {!["biochem_duty_roster", "biochem_auth_matrix", "biochem_iqc_analysis", "biochem_lot_to_lot", "biochem_comparability", "biochem_advisory", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators"].includes(activeTab) && (
+        {!["biochem_duty_roster", "biochem_auth_matrix", "biochem_iqc_analysis", "biochem_lot_to_lot", "biochem_comparability", "biochem_advisory", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative"].includes(activeTab) && (
           <div style={S.card}>
             <div style={S.cardHeader}><span style={S.cardTitle}>Standard Workflow Parameter Entry (ISO Compliant Audit Trail)</span></div>
             <form onSubmit={handleGenericSubmit} style={S.cardBody}>
@@ -933,7 +939,7 @@ export default function BiochemistryDashboard() {
         )}
 
         {/* 3. Historical logs list */}
-        {!["biochem_iqc_analysis", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators"].includes(activeTab) && (
+        {!["biochem_iqc_analysis", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative"].includes(activeTab) && (
           <div style={S.card}>
             <div style={S.cardHeader}>
               <span style={S.cardTitle}>Activity Logs & Verification History (Audit Trail)</span>
