@@ -17,6 +17,7 @@ import { calculateLinearRegression, calculateBlandAltman } from "../../../utils/
 import WeeklyDutyRoster from "../../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../../modules/TemperatureMonitoring/TemperatureDashboard";
 import SampleRetentionView from "../biochemistry/SampleRetentionView";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
 
 // Premium Styling System
 const S = {
@@ -57,40 +58,52 @@ function today() { return new Date().toISOString().split("T")[0]; }
 
 // Categories mapping for sidebar
 const TABS = [
-  { key: "haem_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Protocols" },
+  // Internal Quality Control
+  { key: "central_iqc", label: "Central IQC Module", icon: "🌐", cat: "Quality Control" },
+  
+  // General & Personnel
   { key: "roster", label: "Weekly Duty Roster", icon: "📅", cat: "General & Personnel" },
   { key: "auth_matrix", label: "Responsibility Matrix", icon: "🔑", cat: "General & Personnel" },
-  { key: "test_master", label: "Test Master", icon: "🔬", cat: "Examination Protocols" },
-  
-  { key: "iqc_sysmex", label: "IQC - Sysmex XN 1000", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_alinity", label: "IQC - Alinity HQ", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_acl", label: "IQC - ACL TOP", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_trend", label: "IQC Trend & Westgard", icon: "📊", cat: "Internal Quality Control" },
-  { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪", cat: "Internal Quality Control" },
-  
-  
-  { key: "maint_sysmex", label: "Sysmex Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
-  { key: "maint_alinity", label: "Alinity HQ Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
-  { key: "maint_acl", label: "ACL TOP Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
-  
-  { key: "sample_receiving", label: "Sample Acceptance Log", icon: "📥", cat: "Pre-Examination & Process" },
+  { key: "haem_cont_edu", label: "Continuing Education", icon: "📘", cat: "General & Personnel" },
+  { key: "haem_training_eval", label: "Training Effectiveness", icon: "🎓", cat: "General & Personnel" },
+  { key: "haem_meeting_form", label: "Intra-Dept Meeting Form", icon: "🤝", cat: "General & Personnel" },
+
+  // Pre-Examination & Process
+  { key: "haem_sample_integrity", label: "Stored Sample Stability Verification", icon: "📥", cat: "Pre-Examination & Process" },
+  { key: "haem_sample_rejection", label: "Sample Rejection Log", icon: "❌", cat: "Pre-Examination & Process" },
+  { key: "haem_sample_retention", label: "Sample Retention View", icon: "🗑️", cat: "Pre-Examination & Process" },
+  { key: "haem_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Pre-Examination & Process" },
+  { key: "haem_deionized_water", label: "Deionized Water Quality", icon: "🚰", cat: "Pre-Examination & Process" },
+  { key: "haem_work_handover", label: "Pending Work Handover", icon: "🔄", cat: "Pre-Examination & Process" },
+  { key: "haem_housekeeping_conn", label: "Housekeeping Connection", icon: "🧹", cat: "Pre-Examination & Process" },
   { key: "critical_reporting", label: "Critical Alert Reports", icon: "🚨", cat: "Pre-Examination & Process" },
   { key: "lis_security", label: "LIS & IT Security (27001)", icon: "🔒", cat: "Pre-Examination & Process" },
-  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" },
-  { key: "haem_sample_retention", label: "Sample Retention View", icon: "🗑️", cat: "Pre-Examination & Process" },
-  { key: "haem_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Maintenance" },
+  { key: "haem_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },
 
-  // External Quality (EQAS)
-  // External Quality (EQAS)
-  // External Quality (EQAS),
-  // External Quality (EQAS)
+  // Examination Protocols
+  { key: "haem_advisory", label: "Advisory Services Form", icon: "📖", cat: "Examination Protocols" },
+  { key: "haem_lot_to_lot", label: "Lot-to-Lot Verification", icon: "⚖️", cat: "Examination Protocols" },
+  { key: "haem_comparability", label: "Inter-machine Comparability", icon: "🔄", cat: "Examination Protocols" },
+  { key: "haem_reagent_calib", label: "Reagent Calibration", icon: "🧪", cat: "Examination Protocols" },
+  { key: "haem_error_records", label: "Error Records", icon: "⚠️", cat: "Examination Protocols" },
+  { key: "haem_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Protocols" },
+  { key: "haem_revised_report", label: "Revised Report Log", icon: "📝", cat: "Examination Protocols" },
+
   // External Quality (EQAS)
   { key: "haem_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
   { key: "haem_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
   { key: "haem_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
   { key: "haem_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
   { key: "haem_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
-  { key: "haem_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
+
+  // Equipment & Maintenance
+  { key: "haem_equip_calib", label: "Calibration Status Board", icon: "🖥️", cat: "Equipment & Maintenance" },
+  { key: "haem_comparability_maint", label: "Method/Instrument Comp", icon: "⚖️", cat: "Equipment & Maintenance" },
+  { key: "machine_maintenance", label: "Machine Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
+  { key: "haem_eval_external_audit", label: "External Audit Eval", icon: "📋", cat: "Equipment & Maintenance" },
+  { key: "haem_eval_internal_audit", label: "Internal Audit Eval", icon: "📋", cat: "Equipment & Maintenance" },
+  { key: "haem_kit_inserts", label: "Kit Inserts Archive", icon: "📁", cat: "Equipment & Maintenance" }
+];
 
 export default function HaematologyDashboard({ role, userName }) {
   const [searchParams] = useSearchParams();
@@ -541,6 +554,8 @@ export default function HaematologyDashboard({ role, userName }) {
 
       {/* Main content body */}
       <div style={S.content}>
+        {activeTab === "central_iqc" && <CentralIQCDashboard />}
+
         
         {loading && <div style={{ fontSize: 13, color: "#888780" }}>Fetching database parameters...</div>}
 
@@ -1165,107 +1180,10 @@ export default function HaematologyDashboard({ role, userName }) {
           <SampleRetentionView department="Haematology" />
         )}
 
-        {((activeTab === "maint_sysmex" || activeTab === "maint_alinity" || activeTab === "maint_acl")) && (
-          <div>
-            <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "#2C2C2A" }}>
-              Analyzer Maintenance Checklist & Log — {activeTab === "maint_sysmex" ? "Sysmex XN 1000" : activeTab === "maint_alinity" ? "Alinity HQ" : "ACL TOP"}
-            </h3>
-            <p style={{ margin: "0 0 16px", fontSize: 12, color: "#888780" }}>
-              ISO 15189 §6.5: Documented daily maintenance. Failed checks trigger automatic breakdown request to Biomedical Engineering.
-            </p>
+        {activeTab === "machine_maintenance" && (
+          <MachineMaintenanceConsole department="Haematology" />
+        )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 16 }}>
-              {/* Form */}
-              <div style={S.card}>
-                <div style={S.cardHeader}>
-                  <div style={S.cardTitle}>Daily Operations Check</div>
-                </div>
-                <div style={S.cardBody}>
-                  <form onSubmit={handleMaintSubmit}>
-                    <div style={{ marginBottom: 12 }}>
-                      <label style={{ ...S.label, fontWeight: 600 }}>Instrument Name</label>
-                      <input style={{ ...S.inp, background: "#F1EFE8" }} readOnly value={maintForm.machineName = activeTab === "maint_sysmex" ? "Sysmex XN 1000" : activeTab === "maint_alinity" ? "Alinity HQ" : "ACL TOP"} />
-                    </div>
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 12 }}>
-                        <input type="checkbox" checked={maintForm.cleanAperture} onChange={e => setMaintForm(p => ({ ...p, cleanAperture: e.target.checked }))} />
-                        Aperture / Probe Rinse complete
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 12 }}>
-                        <input type="checkbox" checked={maintForm.probeClean} onChange={e => setMaintForm(p => ({ ...p, probeClean: e.target.checked }))} />
-                        Fluidic lines check (No Bubbles)
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 12 }}>
-                        <input type="checkbox" checked={maintForm.rinseCycle} onChange={e => setMaintForm(p => ({ ...p, rinseCycle: e.target.checked }))} />
-                        Daily shutdown/rinse cycle executed
-                      </label>
-                    </div>
-
-                    <div style={{ marginBottom: 12 }}>
-                      <label style={S.label}>Instrument Status</label>
-                      <select style={S.inp} value={maintForm.status} onChange={e => setMaintForm(p => ({ ...p, status: e.target.value }))}>
-                        <option>Operational</option>
-                        <option>Needs Service</option>
-                        <option>Out of Service</option>
-                      </select>
-                    </div>
-
-                    <div style={{ marginBottom: 12 }}>
-                      <label style={S.label}>Remarks / Error Codes</label>
-                      <textarea style={{ ...S.inp, height: 60 }} value={maintForm.remarks} onChange={e => setMaintForm(p => ({ ...p, remarks: e.target.value }))} />
-                    </div>
-
-                    <button type="submit" style={{ ...S.btn(), width: "100%" }} disabled={saving}>
-                      {saving ? "Filing Log..." : "Save Maintenance Log"}
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-              {/* Maintenance history */}
-              <div style={S.card}>
-                <div style={S.cardHeader}>
-                  <div style={S.cardTitle}>Maintenance History Trail</div>
-                </div>
-                <div style={{ ...S.cardBody, maxHeight: 420, overflowY: "auto" }}>
-                  <table style={S.table}>
-                    <thead>
-                      <tr>
-                        <th style={S.th}>Date</th>
-                        <th style={S.th}>Machine</th>
-                        <th style={S.th}>Aperture Rinse</th>
-                        <th style={S.th}>Fluidics</th>
-                        <th style={S.th}>Status</th>
-                        <th style={S.th}>Operator</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {logs.map(log => {
-                        const d = log.data || {};
-                        return (
-                          <tr key={log.id}>
-                            <td style={S.td}>{log.createdAt?.seconds ? new Date(log.createdAt.seconds * 1000).toLocaleDateString() : today()}</td>
-                            <td style={{ ...S.td, fontWeight: 600 }}>{d.machineName}</td>
-                            <td style={S.td}>{d.cleanAperture ? "✓ Done" : "❌ Failed"}</td>
-                            <td style={S.td}>{d.probeClean ? "✓ Ok" : "❌ Failed"}</td>
-                            <td style={S.td}>
-                              <span style={{
-                                padding: "2px 6px", borderRadius: 4, fontSize: 10, fontWeight: 600,
-                                background: d.status === "Operational" ? "#D1FAE5" : "#FEE2E2",
-                                color: d.status === "Operational" ? "#065F46" : "#991B1B"
-                              }}>{d.status}</span>
-                            </td>
-                            <td style={S.td}>{log.createdBy}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
         )}
 
         {/* 9. SAMPLE RECEIVING / ACCEPTANCE LOG */}
@@ -1569,7 +1487,7 @@ export default function HaematologyDashboard({ role, userName }) {
         )}
 
         {/* 12. CONTINUING EDUCATION */}
-        {activeTab === "cont_edu" && (
+        {activeTab === "haem_cont_edu" && (
           <div>
             <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "#2C2C2A" }}>Continuing Medical Education (CME) & Training Credits</h3>
             <p style={{ margin: "0 0 16px", fontSize: 12, color: "#888780" }}>

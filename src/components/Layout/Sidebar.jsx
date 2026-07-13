@@ -23,6 +23,7 @@ const NAV_SECTIONS = [
       { key: "changecontrol",   icon: "🔄", label: "Change control" },
       { key: "mrm",             icon: "🗂",  label: "Management review" },
       { key: "correctedreports",icon: "📝", label: "Corrected reports" },
+      { key: "planning",        icon: "🗓", label: "Planning" },
     ],
   },
   {
@@ -69,7 +70,6 @@ const NAV_SECTIONS = [
       { key: "users",        icon: "🔐", label: "User management" },
       { key: "amendment",    icon: "✏",  label: "Record amendments" },
       { key: "biosafety",    icon: "🦠", label: "Biosafety log" },
-      { key: "suppliers",    icon: "🚚", label: "Supplier register" },
       { key: "masterdata",   icon: "🗄",  label: "Master data" },
       { key: "accesscontrol",icon: "🛡",  label: "Access control" },
     ],

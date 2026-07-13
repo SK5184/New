@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import WeeklyDutyRoster from "../../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../../modules/TemperatureMonitoring/TemperatureDashboard";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
 
 const S = {
   wrap: { fontFamily: "'Inter',system-ui,sans-serif", background: "#F7F6F2", minHeight: "100vh", display: "flex" },
@@ -52,14 +53,11 @@ const S = {
 const TABS = [
   { key: "histopath_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Protocols" },
   { key: "duty_roster", label: "Weekly Duty Roster", icon: "📅", cat: "General & Personnel" },
-  { key: "advisory", label: "Advisory Services", icon: "💬", cat: "General & Personnel" },
-  { key: "communication", label: "Communication Log", icon: "📞", cat: "General & Personnel" },
+    { key: "communication", label: "Communication Log", icon: "📞", cat: "General & Personnel" },
   { key: "cont_edu", label: "Continuing Education & CME", icon: "📖", cat: "General & Personnel" },
   { key: "training_eval", label: "Training Evaluation", icon: "🎓", cat: "General & Personnel" },
   
-  { key: "test_master", label: "Test Master Database", icon: "🔬", cat: "Examination Protocols" },
-  { key: "daily_worklist", label: "Daily Work List", icon: "📝", cat: "Examination Protocols" },
-  { key: "slide_position", label: "Slide Position Log", icon: "📍", cat: "Examination Protocols" },
+      { key: "slide_position", label: "Slide Position Log", icon: "📍", cat: "Examination Protocols" },
   { key: "test_requisition", label: "Test Requisition Log", icon: "📨", cat: "Examination Protocols" },
   { key: "correlation", label: "Histology-Cytology Correlation", icon: "🔄", cat: "Examination Protocols" },
   
@@ -71,7 +69,7 @@ const TABS = [
   { key: "comp_technicians", label: "Comparison - Technicians", icon: "🧑‍🔬", cat: "Quality Control" },
   { key: "outliers_iqc", label: "Corrective Action - IQC", icon: "🚨", cat: "Quality Control" },
   
-  { key: "maint_uprep", label: "Uprep Maintenance", icon: "⚙️", cat: "Equipment & Maintenance" },
+  { key: "machine_maintenance", label: "Machine Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
   { key: "formalin_ph", label: "Formalin pH monitoring", icon: "🧪", cat: "Equipment & Maintenance" },
   { key: "housekeeping", label: "House Keeping Log", icon: "🧹", cat: "Equipment & Maintenance" },
   { key: "histo_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment & Maintenance" },
@@ -82,9 +80,6 @@ const TABS = [
   { key: "error_log", label: "Error Log", icon: "❌", cat: "Pre-Examination & Process" },
   { key: "sample_receiving_dept", label: "Sample Receiving & Discard", icon: "🗑️", cat: "Pre-Examination & Process" },
 
-  // External Quality (EQAS)
-  // External Quality (EQAS)
-  // External Quality (EQAS),
   // External Quality (EQAS)
   // External Quality (EQAS)
   { key: "histopath_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
@@ -470,70 +465,7 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
           <WeeklyDutyRoster department="Histopathology & Cytopathology" role={role} userName={userName} />
         )}
 
-            {activeTab === "test_master" && (
-              <div style={S.grid(1)}>
-                <div style={S.card}>
-                  <div style={S.cardHeader}><div style={S.cardTitle}>Register New Test</div></div>
-                  <div style={S.cardBody}>
-                    <form onSubmit={handleAddTest} style={S.grid(4)}>
-                      <div>
-                        <span style={S.label}>Test Name</span>
-                        <input type="text" placeholder="e.g. Fine Needle Aspiration" required value={testForm.testName} onChange={(e) => setTestForm({...testForm, testName: e.target.value})} style={S.inp} />
-                      </div>
-                      <div>
-                        <span style={S.label}>Equipment/Stainer Used</span>
-                        <input type="text" required value={testForm.equipment} onChange={(e) => setTestForm({...testForm, equipment: e.target.value})} style={S.inp} />
-                      </div>
-                      <div>
-                        <span style={S.label}>Methodology</span>
-                        <input type="text" required value={testForm.method} onChange={(e) => setTestForm({...testForm, method: e.target.value})} style={S.inp} />
-                      </div>
-                      <div>
-                        <span style={S.label}>Critical/Alert Range</span>
-                        <input type="text" required value={testForm.criticalLow} onChange={(e) => setTestForm({...testForm, criticalLow: e.target.value, criticalHigh: e.target.value})} style={S.inp} />
-                      </div>
-                      <div style={{ gridColumn: "span 4", textAlign: "right" }}>
-                        <button type="submit" disabled={saving} style={S.btn()}>Add to Test Master</button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-
-                <div style={S.card}>
-                  <div style={S.cardHeader}><div style={S.cardTitle}>Local Test Master Registry</div></div>
-                  <div style={S.cardBody}>
-                    <table style={S.table}>
-                      <thead>
-                        <tr>
-                          <th style={S.th}>Test Name</th>
-                          <th style={S.th}>Equipment</th>
-                          <th style={S.th}>Methodology</th>
-                          <th style={S.th}>Alert Threshold</th>
-                          <th style={S.th}>Created By</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {testList.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} style={{ ...S.td, textAlign: "center", color: "#888780" }}>No tests registered. Please add one above.</td>
-                          </tr>
-                        ) : (
-                          testList.map(t => (
-                            <tr key={t.id}>
-                              <td style={S.td}><strong>{t.testName}</strong></td>
-                              <td style={S.td}>{t.equipment}</td>
-                              <td style={S.td}>{t.method}</td>
-                              <td style={S.td}>{t.criticalLow}</td>
-                              <td style={S.td}>{t.createdBy}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
+            
 
             {/* Custom comparisons path/tech */}
             {(activeTab === "comp_pathologist" || activeTab === "comp_technicians") && (
@@ -621,6 +553,10 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
               <TemperatureDashboard department="Histopathology & Cytopathology" />
             )}
 
+            {activeTab === "machine_maintenance" && (
+              <MachineMaintenanceConsole department="Histopathology" />
+            )}
+
             {activeTab === "formalin_ph" && (
               <div style={S.card}>
                 <div style={S.cardHeader}><div style={S.cardTitle}>Formalin pH Quality Record (Target: 6.8 - 7.2)</div></div>
@@ -651,7 +587,7 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
             )}
 
             {/* Generic interactive log form for checklists */}
-            {activeTab !== "duty_roster" && activeTab !== "test_master" && activeTab !== "correlation" && activeTab !== "formalin_ph" && activeTab !== "comp_pathologist" && activeTab !== "comp_technicians" && activeTab !== "histo_temp_monitoring" && (
+            {activeTab !== "duty_roster" && activeTab !== "test_master" && activeTab !== "correlation" && activeTab !== "formalin_ph" && activeTab !== "comp_pathologist" && activeTab !== "comp_technicians" && activeTab !== "histo_temp_monitoring" && activeTab !== "machine_maintenance" && (
               <div style={S.card}>
                 <div style={S.cardHeader}>
                   <div style={S.cardTitle}>New Checklist / Observation entry</div>
@@ -708,7 +644,7 @@ export default function HistopathologyCytopathologyDashboard({ role, userName })
             )}
 
             {/* Display historic logs */}
-            {activeTab !== "duty_roster" && activeTab !== "test_master" && (
+            {activeTab !== "duty_roster" && activeTab !== "test_master" && activeTab !== "machine_maintenance" && (
               <div style={S.card}>
                 <div style={S.cardHeader}><div style={S.cardTitle}>Quality Logs History</div></div>
                 <div style={S.cardBody}>

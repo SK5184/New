@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import WeeklyDutyRoster from "../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../modules/TemperatureMonitoring/TemperatureDashboard";
+import CLSIManagement from "./CLSIManagement";
 import { db } from "../../firebase";
 import {
   collection, addDoc, getDocs, doc, getDoc,
@@ -992,6 +993,7 @@ export default function ERPDashboard() {
         <button style={S.tabBtn(activeTab === "search")} onClick={() => setActiveTab("search")}>🤖 AI Search Console</button>
         <button style={S.tabBtn(activeTab === "terminal")} onClick={() => setActiveTab("terminal")}>💻 Admin Terminal</button>
         <button style={S.tabBtn(activeTab === "settings")} onClick={() => setActiveTab("settings")}>⚙ System Settings</button>
+        <button style={S.tabBtn(activeTab === "clsi_standards")} onClick={() => setActiveTab("clsi_standards")}>📚 Clinical Standards</button>
         <button style={S.tabBtn(activeTab === "temp_master")} onClick={() => setActiveTab("temp_master")}>🌡️ Temperature Cockpit</button>
       </div>
 
@@ -1014,6 +1016,11 @@ export default function ERPDashboard() {
         {/* ─── TAB: TEMPERATURE COCKPIT ───────────────────────────────────────── */}
         {activeTab === "temp_master" && (
           <TemperatureDashboard department={null} />
+        )}
+
+        {/* ─── TAB: CLINICAL STANDARDS ────────────────────────────────────────── */}
+        {activeTab === "clsi_standards" && (
+          <CLSIManagement />
         )}
 
         {/* ─── TAB 1: SYSTEM OVERVIEW ──────────────────────────────────────── */}

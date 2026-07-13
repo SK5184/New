@@ -24,6 +24,8 @@ const NAV_SECTIONS = [
       { key:"documents", icon:"📄", label:"Document control" },
       { key:"audit",     icon:"📋", label:"Internal audit" },
       { key:"mrm",       icon:"🗂",  label:"Management review" },
+      { key:"risk",      icon:"⚡", label:"Risk management" },
+      { key:"planning",  icon:"🗓", label:"Planning" },
     ],
   },
   {
@@ -50,7 +52,6 @@ const NAV_SECTIONS = [
       { key:"users",        icon:"🔐", label:"User management" },
       { key:"amendment",    icon:"✏",  label:"Record amendments" },
       { key:"biosafety",    icon:"🦠", label:"Biosafety log" },
-      { key:"suppliers",    icon:"🚚", label:"Supplier register" },
       { key:"purchase",     icon:"🛒", label:"Purchase & Store" },
     ],
   },

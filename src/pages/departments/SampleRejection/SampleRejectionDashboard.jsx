@@ -95,7 +95,10 @@ export default function SampleRejectionDashboard({ department }) {
       display: "flex", flexDirection: "column", gap: 4
     }),
     statNum: (color) => ({ fontSize: 24, fontWeight: 700, color: color || "#1E293B" }),
-    statLabel: { fontSize: 10.5, fontWeight: 500, color: "#64748B", textTransform: "uppercase" }
+    statLabel: { fontSize: 10.5, fontWeight: 500, color: "#64748B", textTransform: "uppercase" },
+    btn: (bg = "#0F6E56", fg = "#FFF") => ({ padding: "8px 16px", background: bg, color: fg, border: "none", borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "opacity 0.2s" }),
+    inp: { padding: "8px 12px", border: "1px solid #CBD5E1", borderRadius: 6, fontSize: 13, background: "#F8FAFC", color: "#1E293B", width: "100%", boxSizing: "border-box", outline: "none" },
+    label: { fontSize: 12, fontWeight: 600, color: "#475569", display: "block", marginBottom: 6 }
   };
 
   const DEPT_OPTS = [

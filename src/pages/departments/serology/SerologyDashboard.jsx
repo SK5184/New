@@ -16,6 +16,16 @@ import { calculateLinearRegression, calculateBlandAltman } from "../../../utils/
 import WeeklyDutyRoster from "../../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../../modules/TemperatureMonitoring/TemperatureDashboard";
 import SampleRejectionDashboard from "../SampleRejection/SampleRejectionDashboard";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
+
+import CentralIQCDashboard from "../../../modules/CentralIQC/CentralIQCDashboard";
+import LotVerificationDashboard from "../../../modules/LotVerification/LotVerificationDashboard";
+import SampleRetentionView from "../biochemistry/SampleRetentionView";
+import IntraDeptMeetingForm from "../IntraDeptMeetingForm";
+import SampleIntegrityChecks from "../SampleIntegrityChecks";
+import WorkHandover from "../../WorkHandover";
+import ReagentCalibrationDashboard from "../../../modules/ReagentCalibration/ReagentCalibrationDashboard";
+import ErrorRecords from "../ErrorRecords";
 
 const S = {
   wrap: { fontFamily: "'Inter',system-ui,sans-serif", background: "#F7F6F2", minHeight: "100vh", display: "flex" },
@@ -52,53 +62,51 @@ const S = {
 };
 
 const TABS = [
-  { key: "serology_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Protocols" },
+  // GENERAL & PERSONNEL
   { key: "roster", label: "Weekly Duty Roster", icon: "📅", cat: "General & Personnel" },
-  { key: "handover", label: "Work Handover Register", icon: "🤝", cat: "General & Personnel" },
-  { key: "sop", label: "SOP Manual", icon: "📖", cat: "General & Personnel" },
-  
-  { key: "test_master", label: "Test Master Database", icon: "🔬", cat: "Examination Protocols" },
-  { key: "advisory", label: "Advisory Services", icon: "💬", cat: "Examination Protocols" },
-  { key: "comparability", label: "Comparability of test methods", icon: "📊", cat: "Examination Protocols" },
-  
-  { key: "iqc_alinity1", label: "IQC - Alinity CI 1 (AM/PM)", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_alinity2", label: "IQC - Alinity CI 2 (AM/PM)", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_atellica", label: "IQC - Atellica NEPH 630", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_elisa", label: "IQC - Manual ELISA Result", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_maglumi", label: "IQC - Maglumi 800", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_phadia", label: "IQC - Phadia 250", icon: "📈", cat: "Internal Quality Control" },
-  { key: "iqc_vidas", label: "IQC - Vidas Result", icon: "📈", cat: "Internal Quality Control" },
-  { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪", cat: "Internal Quality Control" },
-  
-  
-  { key: "maint_autolumo", label: "Autolumo Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
-  { key: "maint_euroimmun", label: "Euroimmun Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
-  { key: "maint_liaison", label: "Liaison XL Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
-  { key: "maint_phadia", label: "Phadia Maintenance", icon: "⚙️", cat: "Equipment Maintenance" },
-  { key: "serology_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Equipment Maintenance" },
-  
-  { key: "cal_alinity1", label: "Calibration - Alinity CI 1", icon: "⚖️", cat: "Calibrations" },
-  { key: "cal_alinity2", label: "Calibration - Alinity CI 2", icon: "⚖️", cat: "Calibrations" },
-  { key: "cal_atellica", label: "Calibration - Atellica", icon: "⚖️", cat: "Calibrations" },
-  { key: "cal_maglumi", label: "Calibration - Maglumi", icon: "⚖️", cat: "Calibrations" },
-  { key: "cal_vidas", label: "Calibration - MiniVidas", icon: "⚖️", cat: "Calibrations" },
-  
-  { key: "sample_rejection", label: "Sample Rejection Log", icon: "❌", cat: "Pre-Examination & Process" },
-  { key: "critical_result", label: "Critical Result log", icon: "📞", cat: "Pre-Examination & Process" },
-  { key: "non_conformance", label: "Non-Conformance", icon: "⚠️", cat: "Pre-Examination & Process" },
-  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "Pre-Examination & Process" },
+  { key: "responsibility_matrix", label: "Responsibility & Auth Matrix", icon: "🔑", cat: "General & Personnel" },
+  { key: "cont_edu", label: "Continuing Education", icon: "📘", cat: "General & Personnel" },
+  { key: "training_effectiveness", label: "Training Effectiveness", icon: "🎓", cat: "General & Personnel" },
+  { key: "intra_dept_meeting", label: "Intra-Dept Meeting Form", icon: "🤝", cat: "General & Personnel" },
 
-  // External Quality (EQAS)
-  // External Quality (EQAS)
-  // External Quality (EQAS),
-  // External Quality (EQAS)
-  // External Quality (EQAS)
+  // PRE EXAMINATION PROCESS
+  { key: "sample_stability", label: "Stored Sample Stability Verification", icon: "📥", cat: "Pre Examination Process" },
+  { key: "sample_rejection", label: "Sample Rejection Log", icon: "❌", cat: "Pre Examination Process" },
+  { key: "sample_retention", label: "Sample Retention Policy", icon: "📁", cat: "Pre Examination Process" },
+  { key: "serology_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️", cat: "Pre Examination Process" },
+  { key: "pending_handover", label: "Pending Work Handover", icon: "🔄", cat: "Pre Examination Process" },
+  { key: "non_conformance", label: "Non-Conformance", icon: "⚠️", cat: "Pre Examination Process" },
+  { key: "housekeeping", label: "Housekeeping Connection", icon: "🧹", cat: "Pre Examination Process" },
+  { key: "serology_store_module", label: "Store Module", icon: "📦", cat: "Pre Examination Process" },
+
+  // EXAMINATION PROCESS
+  { key: "advisory", label: "Advisory Services Form", icon: "📖", cat: "Examination Process" },
+  { key: "lot_verification", label: "Lot-to-Lot Verification", icon: "⚖️", cat: "Examination Process" },
+  { key: "inter_machine_comp", label: "Inter-machine Comparability", icon: "🔄", cat: "Examination Process" },
+  { key: "reagent_calibration", label: "Reagent Calibration", icon: "🧪", cat: "Examination Process" },
+  { key: "error_records", label: "Error Records", icon: "⚠️", cat: "Examination Process" },
+  { key: "critical_result", label: "Critical Result log", icon: "📞", cat: "Examination Process" },
+  { key: "serology_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Process" },
+  { key: "revised_report", label: "Revised Report Log", icon: "📝", cat: "Examination Process" },
+
+  // INTERNAL QUALITY CONTROL
+  { key: "central_iqc", label: "Central IQC Module", icon: "🌐", cat: "Internal Quality Control" },
+
+  // EXTERNAL QUALITY PROGRAM (EQAS)
   { key: "serology_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
   { key: "serology_eqa_sample_details", label: "EQA Sample Registry", icon: "📦", cat: "External Quality (EQAS)" },
   { key: "serology_trend_shift_eqa", label: "Trend & Shift - EQA", icon: "📈", cat: "External Quality (EQAS)" },
   { key: "serology_corrective_eqa", label: "Corrective Actions: EQA", icon: "🛠️", cat: "External Quality (EQAS)" },
   { key: "serology_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
-  { key: "serology_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
+
+  // EQUIPMENT MAINTENANCE
+  { key: "calibration_board", label: "Calibration Status Board", icon: "🖥️", cat: "Equipment Maintenance" },
+  { key: "method_comp", label: "Method/Instrument Comp", icon: "⚖️", cat: "Equipment Maintenance" },
+  { key: "machine_maintenance", label: "Machine Maintenance", icon: "🔧", cat: "Equipment Maintenance" },
+  { key: "ext_audit", label: "External Audit Eval", icon: "📋", cat: "Equipment Maintenance" },
+  { key: "int_audit", label: "Internal Audit Eval", icon: "📋", cat: "Equipment Maintenance" },
+  { key: "kit_inserts", label: "Kit Inserts Archive", icon: "📁", cat: "Equipment Maintenance" }
+];
 
 export default function SerologyDashboard({ role, userName }) {
   const [searchParams] = useSearchParams();
@@ -289,7 +297,14 @@ export default function SerologyDashboard({ role, userName }) {
   };
 
   const visibleItems = TABS.filter(item => featureFlags[`ser_${item.key}`] !== false);
-  const categories = ["General & Personnel", "Examination Protocols", "Internal Quality Control", "External Quality (EQAS)", "Equipment Maintenance", "Calibrations", "Pre-Examination & Process"];
+  const categories = [
+    "General & Personnel", 
+    "Pre Examination Process", 
+    "Examination Process", 
+    "Internal Quality Control", 
+    "External Quality (EQAS)", 
+    "Equipment Maintenance"
+  ];
 
   return (
     <div style={S.wrap}>
@@ -322,152 +337,28 @@ export default function SerologyDashboard({ role, userName }) {
 
       {/* Main Content Pane */}
       <div style={S.content}>
+        {activeTab === "central_iqc" && <CentralIQCDashboard />}
+        {activeTab === "lot_verification" && <LotVerificationDashboard departmentOverride="Serology" />}
+        {activeTab === "inter_machine_comp" && <LotVerificationDashboard departmentOverride="Serology" initialTab="comparability" />}
+        {activeTab === "reagent_calibration" && <ReagentCalibrationDashboard department="Serology" />}
+        {activeTab === "error_records" && <ErrorRecords department="Serology" />}
+        {activeTab === "intra_dept_meeting" && <IntraDeptMeetingForm department="Serology" />}
+        {activeTab === "sample_stability" && <SampleIntegrityChecks department="Serology" />}
+        {activeTab === "sample_rejection" && <SampleRejectionDashboard department="Serology" />}
+        {activeTab === "sample_retention" && <SampleRetentionView department="Serology" />}
+        {activeTab === "serology_temp_monitoring" && <TemperatureDashboard department="Serology" />}
+        {activeTab === "pending_handover" && <WorkHandover department="Serology" />}
+        {activeTab === "machine_maintenance" && <MachineMaintenanceConsole department="Serology" />}
+        {activeTab === "serology_quality_indicators" && <QualityIndicatorsLog department="Serology" />}
+        {activeTab === "serology_store_module" && <StoreModule department="Serology" role={role} userName={typeof userName !== 'undefined' ? userName : ''} />}
+
         {/* Weekly Duty Roster */}
         {activeTab === "roster" && (
           <WeeklyDutyRoster department="Serology" role={role} userName={userName} />
         )}
 
-        {/* Test Master */}
-        {activeTab === "test_master" && (
-          <div>
-            <div style={S.card}>
-              <div style={S.cardHeader}>
-                <span style={S.cardTitle}>Add Diagnostic Examination Protocol (Test Master)</span>
-              </div>
-              <div style={S.cardBody}>
-                <form onSubmit={handleAddTest}>
-                  <div style={S.grid(3)}>
-                    <div>
-                      <span style={S.label}>Test Name</span>
-                      <input style={S.inp} value={testForm.testName} onChange={e => setTestForm(p => ({ ...p, testName: e.target.value }))} placeholder="e.g. HIV 1/2 Ab" required />
-                    </div>
-                    <div>
-                      <span style={S.label}>Equipment/Analyzer</span>
-                      <input style={S.inp} value={testForm.equipment} onChange={e => setTestForm(p => ({ ...p, equipment: e.target.value }))} placeholder="e.g. Alinity CI 1" />
-                    </div>
-                    <div>
-                      <span style={S.label}>Methodology</span>
-                      <input style={S.inp} value={testForm.method} onChange={e => setTestForm(p => ({ ...p, method: e.target.value }))} placeholder="e.g. CMIA" />
-                    </div>
-                  </div>
-                  <div style={S.grid(4)}>
-                    <div>
-                      <span style={S.label}>QC Expected Mean</span>
-                      <input style={S.inp} value={testForm.qcMean} onChange={e => setTestForm(p => ({ ...p, qcMean: e.target.value }))} placeholder="1.0" />
-                    </div>
-                    <div>
-                      <span style={S.label}>QC SD Limit</span>
-                      <input style={S.inp} value={testForm.qcSD} onChange={e => setTestForm(p => ({ ...p, qcSD: e.target.value }))} placeholder="0.05" />
-                    </div>
-                    <div>
-                      <span style={S.label}>Unit</span>
-                      <input style={S.inp} value={testForm.unit} onChange={e => setTestForm(p => ({ ...p, unit: e.target.value }))} placeholder="S/CO" />
-                    </div>
-                    <div style={{ display: "flex", alignItems: "flex-end" }}>
-                      <button style={{ ...S.btn(), width: "100%" }} type="submit" disabled={saving}>+ Add Test</button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-            <div style={S.card}>
-              <div style={S.cardHeader}><span style={S.cardTitle}>Registered Serology Tests</span></div>
-              <div style={S.cardBody}>
-                <table style={S.table}>
-                  <thead>
-                    <tr>
-                      <th style={S.th}>Test Name</th>
-                      <th style={S.th}>Equipment</th>
-                      <th style={S.th}>Method</th>
-                      <th style={S.th}>QC Mean</th>
-                      <th style={S.th}>QC SD</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {testList.length === 0 ? (
-                      <tr><td colSpan="5" style={{ ...S.td, textAlign: "center", color: "#888780" }}>No tests configured. Use form above to add.</td></tr>
-                    ) : (
-                      testList.map(t => (
-                        <tr key={t.id}>
-                          <td style={S.td}>{t.testName}</td>
-                          <td style={S.td}>{t.equipment}</td>
-                          <td style={S.td}>{t.method}</td>
-                          <td style={S.td}>{t.qcMean}</td>
-                          <td style={S.td}>{t.qcSD}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Lot to Lot verification */}
-        {activeTab === "lot_verification" && (
-          <div style={S.card}>
-            <div style={S.cardHeader}><span style={S.cardTitle}>Lot to Lot Reagent Verification (20 Sample Runs)</span></div>
-            <div style={S.cardBody}>
-              <div style={S.grid(2)}>
-                <div>
-                  <span style={S.label}>Current Lot Name</span>
-                  <input style={S.inp} value={lotInput.currentLotName} onChange={e => setLotInput(p => ({ ...p, currentLotName: e.target.value }))} />
-                </div>
-                <div>
-                  <span style={S.label}>New Lot Name</span>
-                  <input style={S.inp} value={lotInput.newLotName} onChange={e => setLotInput(p => ({ ...p, newLotName: e.target.value }))} />
-                </div>
-              </div>
-              <div style={{ maxHeight: 220, overflowY: "auto", border: "0.5px solid #E0DDD6", borderRadius: 8, padding: 10, margin: "14px 0" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "100px 1fr 1fr", fontWeight: 600, fontSize: 11, paddingBottom: 6 }}>
-                  <span>Sample</span>
-                  <span>Current Lot Run</span>
-                  <span>New Lot Run</span>
-                </div>
-                {lotInput.pts.map((pt, i) => (
-                  <div key={pt.id} style={{ display: "grid", gridTemplateColumns: "100px 1fr 1fr", gap: 10, marginBottom: 5 }}>
-                    <span style={{ fontSize: 11, color: "#888780" }}>{pt.id}</span>
-                    <input
-                      type="number" step="0.01" style={S.inp} value={pt.cur}
-                      onChange={(e) => {
-                        const copy = [...lotInput.pts];
-                        copy[i].cur = e.target.value;
-                        setLotInput(prev => ({ ...prev, pts: copy }));
-                      }}
-                    />
-                    <input
-                      type="number" step="0.01" style={S.inp} value={pt.new}
-                      onChange={(e) => {
-                        const copy = [...lotInput.pts];
-                        copy[i].new = e.target.value;
-                        setLotInput(prev => ({ ...prev, pts: copy }));
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-              {lotResult && (
-                <div style={{ background: "#FDF2F8", border: "0.5px solid #FBCFE8", borderRadius: 8, padding: 12, fontSize: 12, color: "#9D174D" }}>
-                  <strong>Linear Regression:</strong> Slope: {lotResult.regression?.slope?.toFixed(3)} | Intercept: {lotResult.regression?.intercept?.toFixed(3)} | R: {lotResult.regression?.r?.toFixed(4)}
-                  <br />
-                  <strong>Mean Bias:</strong> {lotResult.bland?.meanBias?.toFixed(2)}% &nbsp; (NABL Limit: &le; 10% bias for reagent approval)
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {activeTab === "serology_temp_monitoring" && (
-          <TemperatureDashboard department="Serology" />
-        )}
-
-        {activeTab === "sample_rejection" && (
-          <SampleRejectionDashboard department="Serology" />
-        )}
-
         {/* Dynamic Generic Forms & Logs */}
-        {activeTab !== "roster" && activeTab !== "test_master" && activeTab !== "lot_verification" && activeTab !== "serology_temp_monitoring" && activeTab !== "sample_rejection" && (
+        {activeTab !== "central_iqc" && activeTab !== "lot_verification" && activeTab !== "inter_machine_comp" && activeTab !== "reagent_calibration" && activeTab !== "error_records" && activeTab !== "intra_dept_meeting" && activeTab !== "sample_stability" && activeTab !== "sample_rejection" && activeTab !== "sample_retention" && activeTab !== "serology_temp_monitoring" && activeTab !== "pending_handover" && activeTab !== "machine_maintenance" && activeTab !== "serology_quality_indicators" && activeTab !== "serology_store_module" && activeTab !== "roster" && !activeTab.endsWith("_eqa_program") && !activeTab.endsWith("_eqa_sample_details") && !activeTab.endsWith("_trend_shift_eqa") && !activeTab.endsWith("_corrective_eqa") && !activeTab.endsWith("_eqa_alternative") && (
           <div>
             <div style={S.card}>
               <div style={S.cardHeader}>
@@ -563,15 +454,6 @@ export default function SerologyDashboard({ role, userName }) {
             </div>
           </div>
         )}
-      {activeTab === "serology_quality_indicators" && (
-          <QualityIndicatorsLog department="Serology" />
-        )}
-
-        {/* ── SUB-FEATURE: STORE ERP INDENTS MODULE ── */}
-        {activeTab === "serology_store_module" && (
-          <StoreModule department="Serology" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
-        )}
-
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
         {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
           <EQASConsole department="Serology" initialTab={activeTab} />

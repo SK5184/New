@@ -33,7 +33,7 @@ import DocumentControl from "../pages/DocumentControl/DocumentList";
 import NCR from "../pages/NonConformity/NCRList";
 import CAPA from "../pages/CAPA/CAPAList";
 import Audit from "../pages/departments/Quality/Audit";
-import RiskManagement from "../pages/departments/Quality/RiskManagement";
+import RiskDashboard from "../modules/qualityAnalytics/risk/RiskDashboard";
 import RiskRegister from "../pages/departments/Quality/RiskRegister";
 import Complaint from "../pages/departments/Quality/Complaint";
 import ChangeControl from "../pages/departments/Quality/ChangeControl";
@@ -250,6 +250,7 @@ function AppShell({ children }) {
       design:           "/dept/design",
       marketing:        "/dept/marketing",
       erpadmin:         "/dept/erpadmin",
+      weather:          "/dept/weather",
     };
     return map[key] || "/dashboard";
   };
@@ -372,7 +373,7 @@ export default function AppRoutes() {
       <Route path="/ncr"           element={<Guard module="ncr"           element={<NCR {...authProps} />} />} />
       <Route path="/capa"          element={<Guard module="capa"          element={<CAPA {...authProps} />} />} />
       <Route path="/audit"         element={<Guard module="audit"         element={<Audit {...authProps} />} />} />
-      <Route path="/risk"          element={<Guard module="risk"          element={<RiskManagement {...authProps} />} />} />
+      <Route path="/risk"          element={<Guard module="risk"          element={<RiskDashboard {...authProps} />} />} />
       <Route path="/riskregister"  element={<Guard module="risk"          element={<RiskRegister {...authProps} />} />} />
       <Route path="/changecontrol" element={<Guard module="changecontrol" element={<ChangeControl {...authProps} />} />} />
       <Route path="/mrm"           element={<Guard module="mrm"           element={<ManagementReview {...authProps} />} />} />
@@ -387,6 +388,7 @@ export default function AppRoutes() {
       <Route path="/reagent-calibration" element={<Guard module="reagentcalibration" element={<ReagentCalibrationDashboard {...authProps} />} />} />
       <Route path="/iqc"         element={<Guard module="iqc"         element={<IQC {...authProps} />} />} />
       <Route path="/eqa"         element={<Guard module="eqa"         element={<EQA {...authProps} />} />} />
+      <Route path="/dept/weather" element={<Guard module="weather" element={<WeatherDashboard />} />} />
       <Route path="/samples"     element={<Guard module="samples"     element={<ComingSoon pageName="Sample Management" icon="🧪" clause="ISO 15189:2022 §7.2" />} />} />
       <Route path="/temperature" element={<Guard module="temperature" element={<Temperature {...authProps} />} />} />
       <Route path="/inventory"   element={<Guard module="inventory"   element={<Inventory {...authProps} />} />} />

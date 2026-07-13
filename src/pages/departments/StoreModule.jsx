@@ -133,7 +133,7 @@ export default function StoreModule({ department, role, userName }) {
       {/* Header */}
       <div style={S.header}>
         <div>
-          <h3 style={S.title}>{department} Store & Requisition ERP Module</h3>
+          <h3 style={S.title}>{department} Store & Requisition Module</h3>
           <div style={S.subtitle}>ISO 15189:2022 §6.6.3 ERP system for real-time inventory checks and stock indents.</div>
         </div>
       </div>

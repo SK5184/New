@@ -10,6 +10,7 @@ import EquipmentManuals from "./EquipmentManuals";
 import EquipmentTraining from "./EquipmentTraining";
 import PreventiveMaintenance from "./PreventiveMaintenance";
 import EquipmentDecommission from "./EquipmentDecommission";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
 import EquipmentRecords from "./EquipmentRecords";
 import WeeklyDutyRoster from "../../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../../modules/TemperatureMonitoring/TemperatureDashboard";
@@ -24,6 +25,7 @@ const TABS = [
   { key: "manuals", label: "IFUs & Manuals", icon: "📖" },
   { key: "training", label: "Training & Auth", icon: "🎓" },
   { key: "preventive", label: "Preventive Maint.", icon: "🔧" },
+  { key: "machine_maintenance_master", label: "Machine Maint. Master", icon: "⚙️" },
   { key: "decommission", label: "Decommission/Recall", icon: "🚫" },
   { key: "records", label: "Equipment Records", icon: "🗂" },
   { key: "roster", label: "Weekly Duty Roster", icon: "📅" }
@@ -71,6 +73,8 @@ export default function BiomedicalEngineering({ role, userName }) {
         return <EquipmentTraining {...props} />;
       case "preventive":
         return <PreventiveMaintenance {...props} />;
+      case "machine_maintenance_master":
+        return <MachineMaintenanceConsole />;
       case "decommission":
         return <EquipmentDecommission {...props} />;
       case "records":

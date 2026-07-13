@@ -730,7 +730,7 @@ export default function ErrorRecords({ department }) {
                         <span style={{ fontSize: 12, fontWeight: 700, color: "#64748B", minWidth: 50 }}>Why {idx + 1}:</span>
                         <input
                           style={S.inp}
-                          placeholder={`Why did this happen? (Cause {idx + 1})`}
+                          placeholder={`Why did this happen? (Cause ${idx + 1})`}
                           value={why}
                           onChange={e => {
                             const newWhys = [...rcaWhys];

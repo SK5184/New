@@ -1,3 +1,6 @@
+import LotVerificationDashboard from "../../../modules/LotVerification/LotVerificationDashboard";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
+import CentralIQCDashboard from "../../../modules/CentralIQC/CentralIQCDashboard";
 import StoreModule from "../StoreModule";
 import RevisedReportDashboard from "../../quality/RevisedReportDashboard";
 import { useSearchParams } from "react-router-dom";
@@ -6,6 +9,7 @@ import { useSearchParams } from "react-router-dom";
 // ISO 15189:2012 Compliant Module
 
 import EQASConsole from "../EQASConsole";
+import KitInsertsModule from "../KitInsertsModule";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import { db } from "../../../firebase";
@@ -76,6 +80,7 @@ const S = {
 
 // All 107+ sub-features mapped by category
 const TABS = [
+  { key: "central_iqc", label: "Central IQC Module", icon: "🌐", cat: "Quality Control" },
   // General & Personnel
   { key: "biochem_duty_roster", label: "Weekly Duty Roster", icon: "📅", cat: "General & Personnel" },
   { key: "biochem_auth_matrix", label: "Responsibility & Auth Matrix", icon: "🔑", cat: "General & Personnel" },
@@ -94,57 +99,21 @@ const TABS = [
 
   // Examination Protocols
   { key: "biochem_advisory", label: "Advisory Services Form", icon: "📖", cat: "Examination Protocols" },
+  { key: "biochem_lot_to_lot", label: "Lot-to-Lot Verification", icon: "⚖️", cat: "Examination Protocols" },
+  { key: "biochem_comparability", label: "Inter-machine Comparability", icon: "🔄", cat: "Examination Protocols" },
+
   { key: "biochem_reagent_calib", label: "Reagent Calibration", icon: "🧪", cat: "Examination Protocols" },
   { key: "biochem_error_records", label: "Error Records", icon: "⚠️", cat: "Examination Protocols" },
   { key: "biochem_quality_indicators", label: "Quality Indicators Log", icon: "📈", cat: "Examination Protocols" },
   { key: "biochem_revised_report", label: "Revised Report Log", icon: "📝", cat: "Examination Protocols" },
 
   // Internal Quality Control (IQC)
-  { key: "biochem_iqc_cockpit", label: "IQC Cockpit Integration", icon: "🎛️", cat: "Internal Quality Control" },
-  { key: "biochem_iqc_analysis", label: "IQC L-J & Westgard", icon: "📈", cat: "Internal Quality Control" },
-  { key: "biochem_trend_shift_iqc", label: "Trend & Shift Analysis", icon: "📉", cat: "Internal Quality Control" },
-  { key: "biochem_qc_reconstitution", label: "QC Reconstitution Log", icon: "🧪", cat: "Internal Quality Control" },
-  { key: "biochem_lot_to_lot", label: "Lot to Lot Verification", icon: "🧪", cat: "Internal Quality Control" },
-  { key: "biochem_lot_qc_material", label: "QC Material Lot Check", icon: "🧪", cat: "Internal Quality Control" },
-  { key: "biochem_corrective_iqc", label: "Corrective Actions: IQC", icon: "🛠️", cat: "Internal Quality Control" },
 
   // Machine IQC logs (24)
-  { key: "biochem_iqc_log_access2", label: "IQC Result: Access 2", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_acl_acustar", label: "IQC Result: ACL Acustar", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_agilent", label: "IQC Result: Agilent", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_alinity_ci1_am", label: "IQC Result: Alinity (1) AM", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_alinity_ci1_pm", label: "IQC Result: Alinity (1) PM", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_alinity_ci2_am", label: "IQC Result: Alinity (2) AM", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_alinity_ci2_pm", label: "IQC Result: Alinity (2) PM", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_atellica_neph630", label: "IQC Result: Atellica Neph", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_avl", label: "IQC Result: AVL", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_cobas6000", label: "IQC Result: Cobas 6000", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_iflash", label: "IQC Result: i Flash", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_kryptor_compact", label: "IQC Result: Kryptor Compact", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_maglumi800", label: "IQC Result: Maglumi 800", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_minicap_pepp", label: "IQC Result: Minicap (PEPP)", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_minicap_ifepp", label: "IQC Result: Minicap (IFEPP)", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_minividas", label: "IQC Result: Mini Vidas", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_osmometer", label: "IQC Result: Osmometer", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_secomam", label: "IQC Result: Secomam", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_shimadzu", label: "IQC Result: Shimadzu HPLC", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_tosoh_g8_g11", label: "IQC Result: Tosoh G8/G11", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_v8_nexus_pepp", label: "IQC Result: V8 Nexus (PEPP)", icon: "📊", cat: "Machine IQC Logs" },
-  { key: "biochem_iqc_log_v8_nexus_ifepp", label: "IQC Result: V8 Nexus (IFEPP)", icon: "📊", cat: "Machine IQC Logs" },
 
-  // Calibration Machine Verification (12)
-  { key: "biochem_cal_lot_acl_acustar", label: "Cal/Lot: ACL Acustar", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_agilent", label: "Cal/Lot: Agilent", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_alinity_c1_1", label: "Cal/Lot: Alinity C1 (1)", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_alinity_ci_2", label: "Cal/Lot: Alinity CI (2)", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_atellica_neph630", label: "Cal/Lot: Atellica Neph", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_cobas6000", label: "Cal/Lot: Cobas 6000", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_iflash", label: "Cal/Lot: i Flash", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_kryptor_compact", label: "Cal/Lot: Kryptor Compact", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_maglumi800", label: "Cal/Lot: Maglumi 800", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_minividas", label: "Cal/Lot: Mini Vidas", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_shimadzu", label: "Cal/Lot: Shimadzu HPLC", icon: "🧪", cat: "Machine Cal & Verification" },
-  { key: "biochem_cal_lot_tosoh_g8_g11", label: "Cal/Lot: Tosoh G8 and G11", icon: "🧪", cat: "Machine Cal & Verification" },
+
+
+  // Internal Quality Control (IQC)
 
   // External Quality Assessment (EQAS)
   { key: "biochem_eqa_program", label: "EQAS Program Overview", icon: "🌐", cat: "External Quality (EQAS)" },
@@ -154,54 +123,14 @@ const TABS = [
   { key: "biochem_eqa_alternative", label: "EQA Alternate Methods", icon: "➗", cat: "External Quality (EQAS)" },
 
   // EQAS Logs (18)
-  { key: "biochem_eqa_biorad_clinchem", label: "EQA: BioRad ClinChem", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_biorad_cardiac", label: "EQA: BioRad Cardiac", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_biorad_ethanol", label: "EQA: BioRad Ethanol", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_biorad_hemo", label: "EQA: BioRad Hemoglobin", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_biorad_immuno", label: "EQA: BioRad Immunoassay", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_biorad_urine", label: "EQA: BioRad Urine Chem", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_cystatin", label: "EQA: CAP Cystatin", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_electro", label: "EQA: CAP Electrophoresis", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_immuno_diag", label: "EQA: CAP Immuno Diag", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_immuno_spec", label: "EQA: CAP Immuno Special", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_maternal", label: "EQA: CAP Maternal Screen", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_pct", label: "EQA: CAP Procalcitonin", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_cap_flc", label: "EQA: CAP Serum FLC", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_neuqap_spec", label: "EQA: NEUQAP Special Chem", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_rcpa_endocrine", label: "EQA: RCPA Endocrine", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_rcpa_g6pd", label: "EQA: RCPA G6PD", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_rcpa_immuno", label: "EQA: RCPA Immunosuppress", icon: "🌐", cat: "EQAS Program Logs" },
-  { key: "biochem_eqa_rcpa_lipids", label: "EQA: RCPA Special Lipids", icon: "🌐", cat: "EQAS Program Logs" },
 
   // Equipment & Maintenance
   { key: "biochem_equip_calib", label: "Calibration Status Board", icon: "🖥️", cat: "Equipment & Maintenance" },
   { key: "biochem_comparability", label: "Method/Instrument Comp", icon: "⚖️", cat: "Equipment & Maintenance" },
-  { key: "biochem_maint_module", label: "Maintenance Scheduler", icon: "⚙️", cat: "Equipment & Maintenance" },
+  { key: "biochem_maint_module", label: "Machine Maintenance", icon: "🔧", cat: "Equipment & Maintenance" },
   { key: "biochem_eval_external_audit", label: "External Audit Eval", icon: "📋", cat: "Equipment & Maintenance" },
   { key: "biochem_eval_internal_audit", label: "Internal Audit Eval", icon: "📋", cat: "Equipment & Maintenance" },
-  { key: "biochem_kit_inserts", label: "Kit Inserts Archive", icon: "📁", cat: "Equipment & Maintenance" },
-
-  // Machine Maintenance Logs (20)
-  { key: "biochem_maint_access2", label: "Maint: Access 2", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_acl_acustar", label: "Maint: ACL Acustar", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_agilent1260", label: "Maint: Agilent 1260", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_alinity1", label: "Maint: Alinity CI (1)", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_alinity2", label: "Maint: Alinity CI (2)", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_atellica", label: "Maint: Atellica Neph", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_avl", label: "Maint: AVL Electrolytes", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_centrifuge", label: "Maint: Centrifuge", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_cobas6000", label: "Maint: COBAS 6000", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_iflash", label: "Maint: i Flash", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_kryptor", label: "Maint: Kryptor Compact", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_maglumi800", label: "Maint: Maglumi 800", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_minicap", label: "Maint: Minicap", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_minividas", label: "Maint: Minividas", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_osmometer", label: "Maint: Osmometer", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_secomam", label: "Maint: Secomam", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_shimadzu", label: "Maint: Shimadzu HPLC", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_tosoh_g8", label: "Maint: Tosoh G8", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_tosoh_g11", label: "Maint: Tosoh G11", icon: "🔧", cat: "Machine Maintenance Logs" },
-  { key: "biochem_maint_v8_nexus", label: "Maint: V8 Nexus Helena", icon: "🔧", cat: "Machine Maintenance Logs" },
+  { key: "biochem_kit_inserts", label: "Kit Inserts Archive", icon: "📁", cat: "Equipment & Maintenance" },
 
   { key: "biochem_store_module", label: "Store Module", icon: "📦", cat: "Pre-Examination & Process" },];
 
@@ -470,6 +399,8 @@ export default function BiochemistryDashboard() {
 
       {/* 2. Main Content Area */}
       <div style={S.content}>
+        {activeTab === "central_iqc" && <CentralIQCDashboard />}
+
         {/* Header Ribbon */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <div>
@@ -684,120 +615,14 @@ export default function BiochemistryDashboard() {
           </div>
         )}
 
-        {/* ── SUB-FEATURE: REAGENT LOT TO LOT VERIFICATION ── */}
+                {/* ── SUB-FEATURE: REAGENT LOT TO LOT VERIFICATION ── */}
         {activeTab === "biochem_lot_to_lot" && (
-          <div>
-            <div style={S.card}>
-              <div style={S.cardHeader}><span style={S.cardTitle}>Method Lot-to-Lot Verification (Clause 6.6)</span></div>
-              <div style={S.cardBody}>
-                <div style={S.grid(3)}>
-                  <div>
-                    <label style={S.label}>Analyte</label>
-                    <select style={S.inp} value={selectedAnalyte} onChange={e => setSelectedAnalyte(e.target.value)}>
-                      <option>Glucose</option>
-                      <option>Creatinine</option>
-                      <option>Sodium</option>
-                    </select>
-                    <div style={{ marginTop: 10 }}>
-                      <label style={S.label}>Current Lot No.</label>
-                      <input style={S.inp} value={currentLotNo} onChange={e => setCurrentLotNo(e.target.value)} />
-                    </div>
-                    <div style={{ marginTop: 10 }}>
-                      <label style={S.label}>New Lot No.</label>
-                      <input style={S.inp} value={newLotNo} onChange={e => setNewLotNo(e.target.value)} />
-                    </div>
-                    <div style={{ marginTop: 16, background: "#FAFAF8", padding: 10, borderRadius: 8, border: "0.5px solid #E0DDD6", fontSize: 11.5 }}>
-                      <strong>Allowable TEa target:</strong> ±6.0% (CLIA 2024 limit for Glucose)
-                    </div>
-                  </div>
-
-                  <div style={{ background: "#FAFAF8", padding: 12, borderRadius: 8, border: "0.5px solid #E0DDD6" }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: "#2C2C2A", marginBottom: 6 }}>Correlation Analysis ($N=20$)</div>
-                    {lotRegression && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 11.5 }}>
-                        <div>Slope: <strong>{lotRegression.slope}</strong></div>
-                        <div>Intercept: <strong>{lotRegression.intercept}</strong></div>
-                        <div>Coefficient ($R^2$): <strong>{lotRegression.r2}</strong></div>
-                        <div>Systematic Bias: <strong>{lotBlandAltman?.meanDifference}%</strong></div>
-                        <div style={{ borderTop: "0.5px solid #E0DDD6", paddingTop: 6, marginTop: 4 }}>
-                          {Math.abs(lotBlandAltman?.meanDifference || 0) < 6.0 ? (
-                            <span style={{ color: "#0F6E56", fontWeight: "bold" }}>✓ PASS (Bias &lt; TEa Limit)</span>
-                          ) : (
-                            <span style={{ color: "#E24B4A", fontWeight: "bold" }}>✗ FAIL (Out of limit)</span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#2C2C2A", marginBottom: 6 }}>Bland-Altman Bias Plot (% Bias)</div>
-                    <svg viewBox="0 0 200 120" style={{ width: "100%", height: 120, background: "#FAFAF8", border: "0.5px solid #E0DDD6", borderRadius: 8 }}>
-                      <line x1="10" x2="190" y1="60" y2="60" stroke="#0F6E56" strokeWidth="1" />
-                      <line x1="10" x2="190" y1="30" y2="30" stroke="#E24B4A" strokeWidth="0.5" strokeDasharray="2 2" />
-                      <line x1="10" x2="190" y1="90" y2="90" stroke="#E24B4A" strokeWidth="0.5" strokeDasharray="2 2" />
-                      <text x="12" y="26" fontSize="7" fill="#E24B4A">+1.96 SD</text>
-                      <text x="12" y="98" fontSize="7" fill="#E24B4A">-1.96 SD</text>
-                      {/* Scatter diff points */}
-                      {lotBlandAltman?.pctDifferences.map((d, i) => (
-                        <circle key={i} cx={30 + i * 8} cy={60 - d * 3} r="2.5" fill="#185FA5" />
-                      ))}
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <LotVerificationDashboard departmentOverride="Biochemistry" initialTab="lot_to_lot" />
         )}
 
         {/* ── SUB-FEATURE: COMPARABILITY OF EQUIPMENTS ── */}
         {activeTab === "biochem_comparability" && (
-          <div>
-            <div style={S.card}>
-              <div style={S.cardHeader}><span style={S.cardTitle}>Comparability of Test Results between Analyzers (Roche Cobas vs Siemens Atellica CH)</span></div>
-              <div style={S.cardBody}>
-                <div style={S.grid(3)}>
-                  <div style={{ background: "#FAFAF8", padding: 12, borderRadius: 8, border: "0.5px solid #E0DDD6" }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: "#2C2C2A", marginBottom: 6 }}>Method Comparison Summary ($N=20$)</div>
-                    {compRegression && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 11.5 }}>
-                        <div>Slope: <strong>{compRegression.slope}</strong></div>
-                        <div>Intercept: <strong>{compRegression.intercept}</strong></div>
-                        <div>Coefficient ($R^2$): <strong>{compRegression.r2}</strong></div>
-                        <div>Mean Difference Bias: <strong>{compBlandAltman?.meanDifference}%</strong></div>
-                        <div style={{ borderTop: "0.5px solid #E0DDD6", paddingTop: 6, marginTop: 4 }}>
-                          <span style={{ color: "#0F6E56", fontWeight: "bold" }}>✓ Verified Comparable (Regression slope close to 1.0)</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#2C2C2A", marginBottom: 6 }}>Deming Regression Curve ($N=20$)</div>
-                    <svg viewBox="0 0 200 120" style={{ width: "100%", height: 120, background: "#FAFAF8", border: "0.5px solid #E0DDD6", borderRadius: 8 }}>
-                      <line x1="10" x2="190" y1="110" y2="10" stroke="#888780" strokeWidth="0.5" strokeDasharray="3 3" /> {/* Line of identity */}
-                      <line x1="10" x2="190" y1="108" y2="12" stroke="#0F6E56" strokeWidth="1.2" /> {/* Regression line */}
-                      {compData.map((d, i) => (
-                        <circle key={i} cx={20 + d.cobas * 30} cy={110 - d.atellica * 20} r="2.5" fill="#185FA5" />
-                      ))}
-                    </svg>
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#2C2C2A", marginBottom: 6 }}>Bland-Altman Bias Plot</div>
-                    <svg viewBox="0 0 200 120" style={{ width: "100%", height: 120, background: "#FAFAF8", border: "0.5px solid #E0DDD6", borderRadius: 8 }}>
-                      <line x1="10" x2="190" y1="60" y2="60" stroke="#0F6E56" strokeWidth="1" />
-                      <line x1="10" x2="190" y1="35" y2="35" stroke="#E24B4A" strokeWidth="0.5" strokeDasharray="2 2" />
-                      <line x1="10" x2="190" y1="85" y2="85" stroke="#E24B4A" strokeWidth="0.5" strokeDasharray="2 2" />
-                      {compBlandAltman?.pctDifferences.map((d, i) => (
-                        <circle key={i} cx={25 + i * 8} cy={60 - d * 2} r="2.5" fill="#185FA5" />
-                      ))}
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <LotVerificationDashboard departmentOverride="Biochemistry" initialTab="comparability" />
         )}
 
         {/* ── SUB-FEATURE: ADVISORY SERVICES FORM ── */}
@@ -887,13 +712,23 @@ export default function BiochemistryDashboard() {
           <RevisedReportDashboard department="Biochemistry" />
         )}
 
+        {/* ── SUB-FEATURE: MACHINE MAINTENANCE CONSOLE ── */}
+        {activeTab === "biochem_maint_module" && (
+          <MachineMaintenanceConsole department="Biochemistry" />
+        )}
+
+        {/* ── SUB-FEATURE: KIT INSERTS MODULE ── */}
+        {activeTab === "biochem_kit_inserts" && (
+          <KitInsertsModule department="Biochemistry" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
+        )}
+
         {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
         {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
           <EQASConsole department="Biochemistry" initialTab={activeTab} />
         )}
 
         {/* ── GENERAL / DYNAMIC LOG TEMPLATE (Covers remaining ~100 sub-features) ── */}
-        {!["biochem_duty_roster", "biochem_auth_matrix", "biochem_iqc_analysis", "biochem_lot_to_lot", "biochem_comparability", "biochem_advisory", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative"].includes(activeTab) && (
+        {!["biochem_duty_roster", "biochem_auth_matrix", "biochem_iqc_analysis", "biochem_lot_to_lot", "biochem_comparability", "biochem_advisory", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_maint_module", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative", "biochem_kit_inserts"].includes(activeTab) && (
           <div style={S.card}>
             <div style={S.cardHeader}><span style={S.cardTitle}>Standard Workflow Parameter Entry (ISO Compliant Audit Trail)</span></div>
             <form onSubmit={handleGenericSubmit} style={S.cardBody}>
@@ -939,7 +774,7 @@ export default function BiochemistryDashboard() {
         )}
 
         {/* 3. Historical logs list */}
-        {!["biochem_iqc_analysis", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative"].includes(activeTab) && (
+        {!["biochem_iqc_analysis", "biochem_sample_integrity", "biochem_temp_monitoring", "biochem_sample_rejection", "biochem_sample_retention", "biochem_meeting_form", "biochem_work_handover", "biochem_reagent_calib", "biochem_error_records", "biochem_quality_indicators", "biochem_maint_module", "biochem_store_module", "biochem_revised_report", "biochem_eqa_program", "biochem_eqa_sample_details", "biochem_trend_shift_eqa", "biochem_corrective_eqa", "biochem_eqa_alternative", "biochem_kit_inserts"].includes(activeTab) && (
           <div style={S.card}>
             <div style={S.cardHeader}>
               <span style={S.cardTitle}>Activity Logs & Verification History (Audit Trail)</span>

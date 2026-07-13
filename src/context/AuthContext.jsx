@@ -79,11 +79,11 @@ const DEPT_PERMISSIONS = {
   // ── Non-technical departments ──────────────────────────────────────
   Quality: {
     "Quality Manager": {
-      modules: ["dashboard","kpi","documents","ncr","audit","risk","mrm","feedback","complaints","training","amendment","suppliers","reports","iqc","equipment"],
+      modules: ["dashboard","kpi","documents","ncr","audit","risk","mrm","feedback","complaints","training","amendment","suppliers","reports","iqc","equipment","planning"],
       canManageNCR:true, canApproveDoc:true, canViewKPI:true, canManageAudit:true,
     },
     "Quality Executive": {
-      modules: ["dashboard","kpi","documents","ncr","feedback","complaints","reports","iqc"],
+      modules: ["dashboard","kpi","documents","ncr","feedback","complaints","reports","iqc","planning"],
       canManageNCR:false, canApproveDoc:false, canViewKPI:true,
     },
   },

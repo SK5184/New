@@ -13,6 +13,8 @@ const PROVIDERS = [
   "RCPA PT (Royal College of Pathologists of Australasia)",
   "CMC Vellore EQAS",
   "AIIMS EQAS",
+  "NeuCAP EQAS (Bangalore)",
+  "PGIMER EQAS (Chandigarh)",
   "NABL PT",
   "Alternative Methodology (No Formal EQA Available)",
   "Other Approved Indian Provider"

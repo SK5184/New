@@ -1,4 +1,11 @@
 import StoreModule from "../StoreModule";
+import ErrorRecords from "../ErrorRecords";
+import KitInsertsModule from "../KitInsertsModule";
+import LotVerificationDashboard from "../../../modules/LotVerification/LotVerificationDashboard";
+import SampleIntegrityChecks from "../SampleIntegrityChecks";
+import IntraDeptMeetingForm from "../IntraDeptMeetingForm";
+import ReagentCalibrationDashboard from "../../../modules/ReagentCalibration/ReagentCalibrationDashboard";
+import CentralIQCDashboard from "../../../modules/CentralIQC/CentralIQCDashboard";
 import { useSearchParams } from "react-router-dom";
 import EQASConsole from "../EQASConsole";
 import QualityIndicatorsLog from "../QualityIndicatorsLog";
@@ -11,6 +18,7 @@ import { useAuth } from "../../../context/AuthContext";
 import WeeklyDutyRoster from "../../../components/Common/WeeklyDutyRoster";
 import TemperatureDashboard from "../../../modules/TemperatureMonitoring/TemperatureDashboard";
 import SampleRetentionView from "../biochemistry/SampleRetentionView";
+import MachineMaintenanceConsole from "../../../modules/MachineMaintenance/MachineMaintenanceConsole";
 
 const S = {
   wrap: { fontFamily: "'Inter',system-ui,sans-serif", background: "#F7F6F2", minHeight: "100vh", display: "flex" },
@@ -56,33 +64,48 @@ const S = {
 };
 
 const MENU_GROUPS = {
-  "General & Personnel": [
-    { key: "roster", label: "Weekly Duty Roster", icon: "📅" },
-    { key: "auth_matrix", label: "Responsibility Matrix", icon: "🔑" },
-    { key: "staff_training", label: "New Staff Training", icon: "🎓" }
+  'Pre-Examination & Process': [
+    { key: 'sample_stability', label: 'Stored Sample Stability Verification', icon: '📥' },
+    { key: 'micro_sample_rejection', label: 'Sample Rejection Log', icon: '❌' },
+    { key: 'micro_sample_retention', label: 'Sample Retention Policy', icon: '📁' },
+    { key: 'micro_temp_monitoring', label: 'Temperature & Humidity Monitoring', icon: '🌡️' },
+    { key: 'micro_deionized_water', label: 'Deionized Water Quality', icon: '🚰' },
+    { key: 'micro_work_handover', label: 'Pending Work Handover', icon: '🔄' },
+    { key: 'micro_housekeeping_conn', label: 'Housekeeping Connection', icon: '🧹' },
+    { key: 'micro_store_module', label: 'Store Module', icon: '📦' }
   ],
-  "Examination Protocols": [
-    { key: "mlrs_vs_vitek", label: "AST Equipment Comparison", icon: "📊" },
-    { key: "critical_list", label: "Critical Results List", icon: "🚨" },
-    { key: "micro_sample_retention", label: "Sample Retention View", icon: "🗑️" },
-    { key: "micro_quality_indicators", label: "Quality Indicators Log", icon: "📈" }
+  'General & Personnel': [
+    { key: 'roster', label: 'Weekly Duty Roster', icon: '📅' },
+    { key: 'auth_matrix', label: 'Responsibility Matrix', icon: '🔑' },
+    { key: 'intra_dept_meeting', label: 'Intra-Dept Meeting Form', icon: '🤝' },
+    { key: 'staff_training', label: 'New Staff Training', icon: '🎓' }
   ],
-  "Internal Quality Control": [
-    { key: "iqc_vitek", label: "IQC - Vitek 2 Compact", icon: "📈" },
-    { key: "iqc_media", label: "IQC - Culture Media", icon: "🧫" },
-    { key: "lot_verification", label: "Lot to Lot Verification", icon: "🧪" }
+  'Examination Protocols': [
+    { key: 'mlrs_vs_vitek', label: 'AST Equipment Comparison', icon: '📊' },
+    { key: 'critical_list', label: 'Critical Results List', icon: '🚨' },
+    { key: 'advisory_services', label: 'Advisory Services Form', icon: '📖' },
+    { key: 'inter_machine_comp', label: 'Inter-machine Comparability', icon: '🔄' },
+    { key: 'reagent_calibration', label: 'Reagent Calibration', icon: '🧪' },
+    { key: 'error_records', label: 'Error Records', icon: '⚠️' },
+    { key: 'revised_report', label: 'Revised Report Log', icon: '📝' },
+    { key: 'micro_quality_indicators', label: 'Quality Indicators Log', icon: '📈' }
   ],
-  "External Quality (EQAS)": [
-    { key: "eqa_genexpert", label: "EQA - Gene Xpert", icon: "🌐" },
-    { key: "split_sample", label: "Split Sample (Alternate EQA)", icon: "➗" }
+  'Internal Quality Control': [
+    { key: 'central_iqc', label: 'Central IQC Module', icon: '🌐' },
+    { key: 'microbiology_suite', label: 'Microbiology Suite', icon: '🦠' },
+    { key: 'lot_verification', label: 'Lot to Lot Verification', icon: '🧪' }
   ],
-  "Equipment & Maintenance": [
-    { key: "hepa_filters", label: "HEPA Filter check logs", icon: "🌬️" },
-    { key: "maint_vitek", label: "Vitek 2 Maintenance", icon: "⚙️" },
-    { key: "micro_temp_monitoring", label: "Temperature & Humidity Monitoring", icon: "🌡️" }
+  'External Quality (EQAS)': [
+    { key: 'micro_eqa_program', label: 'EQAS Program Overview', icon: '🌐' },
+    { key: 'micro_eqa_sample_details', label: 'EQA Sample Registry', icon: '📦' },
+    { key: 'micro_trend_shift_eqa', label: 'Trend & Shift - EQA', icon: '📈' },
+    { key: 'micro_corrective_eqa', label: 'Corrective Actions: EQA', icon: '🛠️' },
+    { key: 'micro_eqa_alternative', label: 'EQA Alternate Methods', icon: '➗' }
+  ],
+  'Equipment & Maintenance': [
+    { key: 'machine_maintenance', label: 'Machine Maintenance', icon: '🔧' }
   ]
 };
-
 const TABS = Object.values(MENU_GROUPS).flat();
 const METHODS = ["MLRS", "Osiris", "Adagio", "Antiba", "BD", "Vitek"];
 
@@ -739,8 +762,22 @@ export default function MicrobiologyDashboard() {
           <SampleRetentionView department="Microbiology" />
         )}
 
+        {/* Central Machine Maintenance */}
+        {activeTab === "machine_maintenance" && (
+          <MachineMaintenanceConsole department="Microbiology" />
+        )}
+
+        {activeTab === "central_iqc" && <CentralIQCDashboard />}
+        {activeTab === "microbiology_suite" && <CentralIQCDashboard departmentOverride="Microbiology" initialTab="microbiology_suite" />}
+        {activeTab === "inter_machine_comp" && (<LotVerificationDashboard departmentOverride="Microbiology" initialTab="comparability" />)}
+        {activeTab === "sample_stability" && (<SampleIntegrityChecks department="Microbiology" />)}
+        {activeTab === "intra_dept_meeting" && (<IntraDeptMeetingForm department="Microbiology" />)}
+        {activeTab === "reagent_calibration" && (<ReagentCalibrationDashboard department="Microbiology" />)}
+        {activeTab === "kit_inserts" && (<KitInsertsModule department="Microbiology" />)}
+
+
         {/* Default / Fallback placeholders for other QMS tabs */}
-        {activeTab !== "mlrs_vs_vitek" && activeTab !== "roster" && activeTab !== "micro_temp_monitoring" && activeTab !== "micro_sample_retention" && (
+        {activeTab !== "mlrs_vs_vitek" && activeTab !== "roster" && activeTab !== "micro_temp_monitoring" && activeTab !== "micro_sample_retention" && activeTab !== "machine_maintenance" && activeTab !== "micro_quality_indicators" && activeTab !== "central_iqc" && activeTab !== "microbiology_suite" && activeTab !== "inter_machine_comp" && activeTab !== "advisory_services" && activeTab !== "sample_stability" && activeTab !== "intra_dept_meeting" && activeTab !== "reagent_calibration" && activeTab !== "error_records" && activeTab !== "revised_report" && activeTab !== "kit_inserts" && activeTab !== "micro_eqa_program" && activeTab !== "micro_eqa_sample_details" && activeTab !== "micro_trend_shift_eqa" && activeTab !== "micro_corrective_eqa" && activeTab !== "micro_eqa_alternative" && activeTab !== "calibration_status" && activeTab !== "eval_external_audit" && activeTab !== "eval_internal_audit" && (
           <div style={S.card}>
             <div style={S.cardHeader}>
               <div style={S.cardTitle}>⚙️ Microbiology QMS Module: {TABS.find(t => t.key === activeTab)?.label}</div>
@@ -798,7 +835,12 @@ export default function MicrobiologyDashboard() {
           <StoreModule department="Microbiology" role={role} userName={typeof userName !== 'undefined' ? userName : (typeof loggedInUser !== 'undefined' ? loggedInUser : (typeof name !== 'undefined' ? name : ''))} />
         )}
 
-        {/* ── SUB-FEATURE: EQAS CONSOLE ── */}
+        
+        {/* Placeholder Blocks for New Modules */}
+        {activeTab === 'micro_sample_rejection' && <div style={S.card}><div style={S.cardHeader}><span style={S.cardTitle}>Sample Rejection Log</span></div><div style={S.cardBody}>Module under construction...</div></div>}
+        {activeTab === 'micro_deionized_water' && <div style={S.card}><div style={S.cardHeader}><span style={S.cardTitle}>Deionized Water Quality Monitoring</span></div><div style={S.cardBody}>Module under construction...</div></div>}
+        {activeTab === 'micro_work_handover' && <div style={S.card}><div style={S.cardHeader}><span style={S.cardTitle}>Pending Work Handover Protocol</span></div><div style={S.cardBody}>Module under construction...</div></div>}
+        {activeTab === 'micro_housekeeping_conn' && <div style={S.card}><div style={S.cardHeader}><span style={S.cardTitle}>Housekeeping Connection</span></div><div style={S.cardBody}>Module under construction...</div></div>}\n{/* ── SUB-FEATURE: EQAS CONSOLE ── */}
         {activeTab && (activeTab.endsWith("_eqa_program") || activeTab.endsWith("_eqa_sample_details") || activeTab.endsWith("_trend_shift_eqa") || activeTab.endsWith("_corrective_eqa") || activeTab.endsWith("_eqa_alternative")) && (
           <EQASConsole department="Microbiology" initialTab={activeTab} />
         )}

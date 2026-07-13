@@ -75,6 +75,24 @@ const DEPARTMENTAL_KPIS = [
   }
 ];
 
+const MICROBIOLOGY_KPI = {
+  id: "7.7.16",
+  name: "Blood Culture Contamination Rate",
+  formula: "Contaminated blood cultures ÷ Total blood cultures drawn/received × 100",
+  numLabel: "Number of contaminated blood cultures",
+  denLabel: "Total number of blood cultures",
+  limit: 3.0,
+  limitNote: "≤ 3.0%",
+  source: "Manual Entry"
+};
+
+const getDepartmentKPIs = (department) => {
+  if (department === "Microbiology") {
+    return [...DEPARTMENTAL_KPIS, MICROBIOLOGY_KPI];
+  }
+  return DEPARTMENTAL_KPIS;
+};
+
 const S = {
   container: { fontFamily: "'Inter', sans-serif", color: "#2C2C2A" },
   card: { background: "#fff", border: "0.5px solid #E0DDD6", borderRadius: 12, overflow: "hidden", marginBottom: 20 },
@@ -158,6 +176,7 @@ function StatusBadge({ status }) {
 }
 
 export default function QualityIndicatorsLog({ department }) {
+  const departmentKPIs = getDepartmentKPIs(department);
   const MONTH_OPTS = monthOptions();
   const [selectedMonth, setSelectedMonth] = useState(MONTH_OPTS[0].key);
   const [entries, setEntries] = useState({});
@@ -180,7 +199,7 @@ export default function QualityIndicatorsLog({ department }) {
       } else {
         // Start fresh with blank entries
         const initial = {};
-        DEPARTMENTAL_KPIS.forEach(kpi => {
+        departmentKPIs.forEach(kpi => {
           initial[kpi.id] = { num: "", den: "", pct: null, remarks: "" };
         });
         setEntries(initial);
@@ -436,7 +455,7 @@ export default function QualityIndicatorsLog({ department }) {
                 </tr>
               </thead>
               <tbody>
-                {DEPARTMENTAL_KPIS.map(kpi => {
+                {departmentKPIs.map(kpi => {
                   const entry = entries[kpi.id] || { num: "", den: "", pct: null, remarks: "" };
                   const status = getStatus(entry.pct, kpi.limit);
 
